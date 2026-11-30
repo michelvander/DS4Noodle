@@ -1683,6 +1683,13 @@ namespace DS4Windows
             return m_Config.quickCharge;
         }
 
+        /// <summary>Fork: tocar som ao ligar/desligar o analógico-mouse (Pause/Break).</summary>
+        public static bool MouseAimToggleSound
+        {
+            set { m_Config.mouseAimToggleSound = value; }
+            get { return m_Config.mouseAimToggleSound; }
+        }
+
         public static bool CloseMini
         {
             set { m_Config.closeMini = value; }
@@ -3760,6 +3767,7 @@ namespace DS4Windows
         public bool useMoonlight = false;
         public bool useAdvancedMoonlight = false;
         public bool closeMini = false;
+        public bool mouseAimToggleSound = true; // fork: som do toggle do analógico-mouse
         public List<SpecialAction> actions = new List<SpecialAction>();
         public List<DS4ControlSettings>[] ds4settings = new List<DS4ControlSettings>[Global.TEST_PROFILE_ITEM_COUNT]
             { new List<DS4ControlSettings>(), new List<DS4ControlSettings>(), new List<DS4ControlSettings>(),

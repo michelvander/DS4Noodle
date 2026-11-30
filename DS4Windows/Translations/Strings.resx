@@ -2564,4 +2564,22 @@ Scan Code: Keys are interpreted differently. May be needed for certain games
   <data name="Main.ServiceStopped" xml:space="preserve">
     <value>Service stopped</value>
   </data>
+  <data name="Main.MouseAimOn" xml:space="preserve">
+    <value>Mouse aim on</value>
+  </data>
+  <data name="Main.MouseAimOff" xml:space="preserve">
+    <value>Mouse aim off</value>
+  </data>
+  <data name="Main.MouseAimTip" xml:space="preserve">
+    <value>Mouse-to-stick capture. Toggle it with the Pause/Break key.</value>
+  </data>
+  <data name="Settings.MouseAimToggleSound" xml:space="preserve">
+    <value>Play a sound when toggling mouse aim (Pause/Break)</value>
+  </data>
+  <data name="Settings.MouseAimToggleSoundTip" xml:space="preserve">
+    <value>Plays the on/off sound when the Pause/Break key toggles mouse aim.</value>
+  </data>
+  <data name="About.ModifiedNotice" xml:space="preserve">
+    <value>Modified version of DS4Windows v{0} · changed on {1} · GPLv3. Original authors: see the Credits tab.</value>
+  </data>
 </root>

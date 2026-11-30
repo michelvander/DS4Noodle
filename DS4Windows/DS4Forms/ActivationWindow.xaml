@@ -7,25 +7,32 @@
         Title="DS4Windows - Ativação" Width="480" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Style="{DynamicResource WindowStyle}">
-    <StackPanel Margin="20">
-        <TextBlock x:Name="statusTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="Ativação" />
-        <TextBlock x:Name="statusDetail" Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.85" />
+    <StackPanel>
+        <!-- Cabeçalho com a marca -->
+        <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="20,14">
+            <StackPanel>
+                <TextBlock Text="UNDERGROUND" FontSize="18" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
+                <TextBlock x:Name="statusTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="Ativação" Margin="0,8,0,0" />
+                <TextBlock x:Name="statusDetail" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForeground}" />
+            </StackPanel>
+        </Border>
 
-        <TextBlock Text="Machine ID deste PC" FontWeight="SemiBold" Margin="0,20,0,4" />
+    <StackPanel Margin="20,4,20,20">
+        <TextBlock Text="Machine ID deste PC" FontWeight="SemiBold" Margin="0,16,0,4" />
         <DockPanel>
             <Button x:Name="copyIdBtn" DockPanel.Dock="Right" Content="Copiar" Padding="14,4" Margin="8,0,0,0"
                     Click="CopyIdBtn_Click" />
             <TextBox x:Name="machineIdTxt" IsReadOnly="True" FontFamily="Consolas" FontSize="16"
                      VerticalContentAlignment="Center" Padding="6,3" />
         </DockPanel>
-        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.7" FontSize="12"
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedForeground}"
                    Text="Para comprar, envie este código ao vendedor. A chave que você receber só funciona neste PC." />
 
         <StackPanel x:Name="activatePanel">
             <TextBlock Text="Chave de ativação" FontWeight="SemiBold" Margin="0,18,0,4" />
             <DockPanel>
                 <Button x:Name="activateBtn" DockPanel.Dock="Right" Content="Ativar" Padding="14,4" Margin="8,0,0,0"
-                        IsDefault="True" Click="ActivateBtn_Click" />
+                        IsDefault="True" Click="ActivateBtn_Click" Style="{DynamicResource PrimaryButtonStyle}" />
                 <TextBox x:Name="keyTxt" FontFamily="Consolas" FontSize="15" CharacterCasing="Upper"
                          VerticalContentAlignment="Center" Padding="6,3" MaxLength="40" />
             </DockPanel>
@@ -46,5 +53,6 @@
             <Button x:Name="continueTrialBtn" DockPanel.Dock="Right" Content="Continuar teste" Padding="14,4"
                     Margin="0,0,8,0" Visibility="Collapsed" Click="ContinueTrialBtn_Click" />
         </DockPanel>
+    </StackPanel>
     </StackPanel>
 </Window>

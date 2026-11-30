@@ -76,6 +76,15 @@
                             Style="{StaticResource NoBGHoverBtn}" Click="AboutBtn_Click">
                         <TextBlock Text="{lex:Loc HotkeysAbout}" TextDecorations="Underline" Foreground="{DynamicResource AccentColor}" Cursor="Hand" x:Uid="hotkeysText" />
                     </Button>
+                    <Border x:Name="mouseAimStateBorder" CornerRadius="11" Padding="9,2" Margin="12,0,0,0" VerticalAlignment="Center"
+                            Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1"
+                            ToolTip="{lex:Loc Main.MouseAimTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE962;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <Ellipse x:Name="mouseAimStateDot" Width="8" Height="8" Margin="0,0,6,0" VerticalAlignment="Center" Fill="{DynamicResource MutedForeground}"/>
+                            <TextBlock x:Name="mouseAimStateTb" FontSize="12" VerticalAlignment="Center" Text="…"/>
+                        </StackPanel>
+                    </Border>
                     <Border x:Name="serviceStateBorder" CornerRadius="11" Padding="9,2" Margin="12,0,0,0" VerticalAlignment="Center"
                             Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
@@ -313,6 +322,9 @@
                         <CheckBox Content="{lex:Loc CloseMinimizes}" Margin="{StaticResource spaceMargin}"
                               IsChecked="{Binding CloseMinimizes}"
                               ToolTip="{lex:Loc Resources:CloseMinimize}" />
+                        <CheckBox Content="{lex:Loc Settings.MouseAimToggleSound}" Margin="{StaticResource spaceMargin}"
+                              IsChecked="{Binding MouseAimToggleSound}"
+                              ToolTip="{lex:Loc Settings.MouseAimToggleSoundTip}" />
                         <CheckBox Content="{lex:Loc QuickCharge}" Margin="{StaticResource spaceMargin}"
                               IsChecked="{Binding QuickCharge}"
                               ToolTip="{lex:Loc Resources:QuickCharge}" />

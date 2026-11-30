@@ -31,7 +31,17 @@ namespace DS4WinWPF.DS4Forms
             InitializeComponent();
 
             // About window header branding
-            headerLb.Content = $"DS4Windows v{Global.exeversion} (Created by DS4-Windows.com Team)";
+            // GPLv3 §5a: a versão distribuída precisa dizer que foi modificada e quando.
+            System.DateTime changed = System.DateTime.Now;
+            try
+            {
+                changed = System.IO.File.GetLastWriteTime(typeof(About).Assembly.Location);
+            }
+            catch { /* sem data do arquivo: usa a atual */ }
+            headerLb.Content = string.Format(
+                DS4Windows.Loc.Get("About.ModifiedNotice",
+                    "Modified version of DS4Windows v{0} · changed on {1} · GPLv3. Original authors: see the Credits tab."),
+                Global.exeversion, changed.ToString("d"));
         }
 
 
