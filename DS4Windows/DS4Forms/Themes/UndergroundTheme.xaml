@@ -818,9 +818,9 @@
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource ForegroundColor}"/>
-        <Setter Property="Background" Value="{StaticResource BackgroundColor}"/>
+        <Setter Property="Background" Value="{StaticResource UndergroundSurfaceRaised}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
-        <Setter Property="DropDownContentBackground" Value="{StaticResource BackgroundColor}"/>
+        <Setter Property="DropDownContentBackground" Value="{StaticResource UndergroundSurface}"/>
         <Setter Property="Padding" Value="3"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -1132,12 +1132,13 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ContextMenu}">
                     <Border
-                        Background="{StaticResource BackgroundColor}"
-                        BorderThickness="2"
+                        Background="{StaticResource UndergroundSurface}"
+                        BorderThickness="1"
                         BorderBrush="{StaticResource BorderColor}"
+                        CornerRadius="6"
                         Padding="5">
                         <Border.Effect>
-                            <DropShadowEffect Direction="0" ShadowDepth="0" BlurRadius="5" Color="Gray"/>
+                            <DropShadowEffect Direction="270" ShadowDepth="2" BlurRadius="10" Color="Black" Opacity="0.5"/>
                         </Border.Effect>
                         <StackPanel IsItemsHost="True" Margin="-5,0"
                                     KeyboardNavigation.DirectionalNavigation="Cycle"/>
@@ -1212,7 +1213,7 @@
                             <Setter Property="Background" TargetName="GlyphPanel" Value="#FF2D2933"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                            <Setter Property="Foreground" Value="#FF7A7083"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1272,7 +1273,7 @@
                                     <Setter Property="Background" TargetName="Border" Value="#FF2D2933"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    <Setter Property="Foreground" Value="#FF7A7083"/>
                                 </Trigger>
                                 <Trigger Property="CanContentScroll" SourceName="SubMenuScrollViewer" Value="False">
                                     <Setter Property="Canvas.Top" TargetName="OpaqueRect" Value="{Binding VerticalOffset, ElementName=SubMenuScrollViewer}"/>
@@ -1310,7 +1311,7 @@
                                     <Setter Property="Background" TargetName="Border" Value="#40FF873D"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    <Setter Property="Foreground" Value="#FF7A7083"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -1346,7 +1347,7 @@
                                     <Setter Property="Background" TargetName="Border" Value="{StaticResource AccentColor}"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    <Setter Property="Foreground" Value="#FF7A7083"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -1411,7 +1412,7 @@
                                     <Setter Property="Background" TargetName="GlyphPanel" Value="#FF2D2933"/>
                                 </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.GrayTextBrushKey}}"/>
+                                    <Setter Property="Foreground" Value="#FF7A7083"/>
                                 </Trigger>
                                 <Trigger Property="CanContentScroll" SourceName="SubMenuScrollViewer" Value="False">
                                     <Setter Property="Canvas.Top" TargetName="OpaqueRect" Value="{Binding VerticalOffset, ElementName=SubMenuScrollViewer}"/>
