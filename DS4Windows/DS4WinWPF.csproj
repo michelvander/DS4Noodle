@@ -7,7 +7,7 @@
 		<Platforms>x64;x86</Platforms>
 		<RuntimeIdentifiers>win-x64;win-x86</RuntimeIdentifiers>
 		<RootNamespace>DS4WinWPF</RootNamespace>
-		<AssemblyName>DS4Windows</AssemblyName>
+		<AssemblyName>DS4Noodle</AssemblyName>
 		<ApplicationIcon>DS4W.ico</ApplicationIcon>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<StartupObject>DS4WinWPF.App</StartupObject>
