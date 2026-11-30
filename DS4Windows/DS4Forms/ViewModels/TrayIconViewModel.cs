@@ -29,9 +29,9 @@ namespace DS4WinWPF.DS4Forms.ViewModels
 {
     public class TrayIconViewModel
     {
-        private string tooltipText = "DS4Windows";
+        private string tooltipText = "DS4 Noodle";
         private string iconSource;
-        public const string ballonTitle = "DS4Windows";
+        public const string ballonTitle = "DS4 Noodle";
         public static string trayTitle = $"DS4Windows v{Global.exeversion}";
         private ContextMenu contextMenu;
         private MenuItem changeServiceItem;
@@ -421,7 +421,7 @@ namespace DS4WinWPF.DS4Forms.ViewModels
         {
             Application.Current.Dispatcher.BeginInvoke(() =>
             {
-                TooltipText = "DS4Windows";
+                TooltipText = "DS4 Noodle";
             });
             //contextMenu.Items.Clear();
         }

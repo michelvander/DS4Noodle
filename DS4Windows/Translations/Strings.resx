@@ -157,7 +157,7 @@
     <value>Check For Update Now</value>
   </data>
   <data name="CheckUpdateStartup" xml:space="preserve">
-    <value>Check for updates at DS4Windows startup</value>
+    <value>Check for updates at DS4 Noodle startup</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Clear</value>
@@ -437,7 +437,7 @@ Example: whyme_DS4Windows</value>
     <value>Real World Calibration</value>
   </data>
   <data name="ViGEmPluginFailure" xml:space="preserve">
-    <value>ViGEm Device Plugin Failed. Error Code {0}. Likely an internal ViGEmBus problem. Closing connection. If the issue persists, please close DS4Windows and then reboot Windows.</value>
+    <value>ViGEm Device Plugin Failed. Error Code {0}. Likely an internal ViGEmBus problem. Closing connection. If the issue persists, please close DS4 Noodle and then reboot Windows.</value>
   </data>
   <data name="CRC32Fail" xml:space="preserve">
     <value>Data integrity checks failed for wireless device. Closing device.</value>
@@ -497,7 +497,7 @@ Example: whyme_DS4Windows</value>
     <value>In some situations, it might be useful to limit the maximum value that is output by the output analog stick. Max Output allows throttling the final output value of the analog stick.</value>
   </data>
   <data name="AntiDeadzoneTooltip" xml:space="preserve">
-    <value>An anti-deadzone acts as an offset for use with an axis to denote the minimum output value generated after an axis has left its assigned deadzone. This is mainly meant to help with mapping an axis to the assigned deadzone value used for an axis in a video game. For example, the typical assigned deadzone for XInput LS in a video game is around 8000 (25%). With no anti-deadzone assigned, an axis would have to move past the assigned deadzone in DS4Windows along with the game's assigned axis deadzone.</value>
+    <value>An anti-deadzone acts as an offset for use with an axis to denote the minimum output value generated after an axis has left its assigned deadzone. This is mainly meant to help with mapping an axis to the assigned deadzone value used for an axis in a video game. For example, the typical assigned deadzone for XInput LS in a video game is around 8000 (25%). With no anti-deadzone assigned, an axis would have to move past the assigned deadzone in DS4 Noodle along with the game's assigned axis deadzone.</value>
   </data>
   <data name="StickInputCurveTooltip" xml:space="preserve">
     <value>OLD OBSOLETE SETTING. Attempt to apply a curve based on raw input coordinates before any dead zone info is applied. Wonky</value>
@@ -572,7 +572,7 @@ The rotation setting is meant to help correct the orientation of an analog stick
 
 - Disabled: rumble will be rescaled natively by the controller accordingly to the defined power level (better quality)
 
-- Enabled: both DS4Windows generic rumble rescale and DualSense's native control will be active</value>
+- Enabled: both DS4 Noodle generic rumble rescale and DualSense's native control will be active</value>
   </data>
   <data name="DualSRumbleModes_Tip" xml:space="preserve">
     <value>Accurate Mode (recommended):
@@ -656,7 +656,7 @@ Disabled:
     <value>Swipe Touchpad To Switch Profiles</value>
   </data>
   <data name="TurnOffDS4WindowsTemporarily" xml:space="preserve">
-    <value>Turn Off DS4Windows Temporarily</value>
+    <value>Turn Off DS4 Noodle Temporarily</value>
   </data>
   <data name="Unplug" xml:space="preserve">
     <value>Unplug</value>
@@ -746,7 +746,7 @@ Disabled:
     <value>DS3 Controller Support</value>
   </data>
   <data name="FirstLaunch.DeviceIntroText" xml:space="preserve">
-    <value>Due to other mappers enabling support for multiple device types by default (Steam Input), DS4Windows only enables support for reading from DS4 controllers by default. You can specify mapper support for other supported device types here. Be careful when using DS4Windows with other possible mappers running at the same time.</value>
+    <value>Due to other mappers enabling support for multiple device types by default (Steam Input), DS4 Noodle only enables support for reading from DS4 controllers by default. You can specify mapper support for other supported device types here. Be careful when using DS4 Noodle with other possible mappers running at the same time.</value>
   </data>
   <data name="FirstLaunch.DS3EnableCkbLabel" xml:space="preserve">
     <value>DS3 Device Support</value>
@@ -1250,7 +1250,7 @@ Disabled:
     <value>Program Folder</value>
   </data>
   <data name="SaveWhere.AppDataDescText" xml:space="preserve">
-    <value>For those who prefer a regular install. Settings saved at %appdata%\DS4Windows</value>
+    <value>For those who prefer a regular install. Settings saved at %appdata%\DS4Noodle</value>
   </data>
   <data name="SaveWhere.DontDelete" xml:space="preserve">
     <value>Don't Delete the other settings yet</value>
@@ -1301,13 +1301,13 @@ To setup Bluetooth (optional): Hold the PS Button and Share for 3 seconds. The l
     <value>(Optional) Step 4: Install HidHide Driver</value>
   </data>
   <data name="Welcome.Step5HelpText" xml:space="preserve">
-    <value>Use FakerInput driver to expose system-wide virtual keyboard, relative mouse, and absolute mouse. Allows virtual KB+M events to be usable in some situations when SendInput fails. Such situations are elevated process and games, UAC prompts, and anti-cheat systems that block SendInput events. Use of FakerInput is necessary to allow DS4Windows to work with some games with anti-cheat protection like Valorant.</value>
+    <value>Use FakerInput driver to expose system-wide virtual keyboard, relative mouse, and absolute mouse. Allows virtual KB+M events to be usable in some situations when SendInput fails. Such situations are elevated process and games, UAC prompts, and anti-cheat systems that block SendInput events. Use of FakerInput is necessary to allow DS4 Noodle to work with some games with anti-cheat protection like Valorant.</value>
   </data>
   <data name="Welcome.Step5Text" xml:space="preserve">
     <value>(Optional) Step 5: Install FakerInput Driver</value>
   </data>
   <data name="Welcome.WinTitle" xml:space="preserve">
-    <value>Welcome to DS4Windows</value>
+    <value>Welcome to DS4 Noodle</value>
   </data>
   <data name="SpecialActionEdit.CheckBattery" xml:space="preserve">
     <value>Check Battery Life</value>

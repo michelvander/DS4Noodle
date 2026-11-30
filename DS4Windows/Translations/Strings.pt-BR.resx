@@ -157,7 +157,7 @@
     <value>Verificar Atualizações Agora</value>
   </data>
   <data name="CheckUpdateStartup" xml:space="preserve">
-    <value>Verificar Atualizações para DS4Windows na inicialização</value>
+    <value>Verificar Atualizações para DS4 Noodle na inicialização</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Limpar</value>
@@ -889,7 +889,7 @@
   </data>
   <!-- pt-BR fase 2 (fork) -->
   <data name="ViGEmPluginFailure" xml:space="preserve">
-    <value>Falha no plugin de dispositivo do ViGEm. Código de erro {0}. Provavelmente um problema interno do ViGEmBus. Fechando a conexão. Se o problema continuar, feche o DS4Windows e reinicie o Windows.</value>
+    <value>Falha no plugin de dispositivo do ViGEm. Código de erro {0}. Provavelmente um problema interno do ViGEmBus. Fechando a conexão. Se o problema continuar, feche o DS4 Noodle e reinicie o Windows.</value>
   </data>
   <data name="CRC32Fail" xml:space="preserve">
     <value>A verificação de integridade dos dados falhou no dispositivo sem fio. Fechando o dispositivo.</value>
@@ -949,7 +949,7 @@
     <value>Em algumas situações pode ser útil limitar o valor máximo enviado pelo analógico de saída. A Saída máx. permite reduzir o valor final do analógico.</value>
   </data>
   <data name="AntiDeadzoneTooltip" xml:space="preserve">
-    <value>A antizona morta funciona como um deslocamento no eixo e define o valor mínimo de saída gerado depois que o eixo sai da zona morta. Serve principalmente para compensar a zona morta que o jogo aplica ao eixo. Por exemplo, a zona morta típica do analógico esquerdo XInput nos jogos é cerca de 8000 (25%). Sem antizona morta, o eixo teria que passar da zona morta do DS4Windows e também da zona morta do jogo.</value>
+    <value>A antizona morta funciona como um deslocamento no eixo e define o valor mínimo de saída gerado depois que o eixo sai da zona morta. Serve principalmente para compensar a zona morta que o jogo aplica ao eixo. Por exemplo, a zona morta típica do analógico esquerdo XInput nos jogos é cerca de 8000 (25%). Sem antizona morta, o eixo teria que passar da zona morta do DS4 Noodle e também da zona morta do jogo.</value>
   </data>
   <data name="StickInputCurveTooltip" xml:space="preserve">
     <value>CONFIGURAÇÃO ANTIGA E OBSOLETA. Tenta aplicar uma curva nas coordenadas brutas de entrada antes de qualquer zona morta. Instável</value>
@@ -1024,7 +1024,7 @@ A rotação ajuda a corrigir a orientação do analógico quando o polegar fica 
 
 - Desativado: a vibração é ajustada nativamente pelo controle de acordo com o nível de intensidade definido (melhor qualidade)
 
-- Ativado: o ajuste genérico de vibração do DS4Windows e o controle nativo do DualSense ficam ativos ao mesmo tempo</value>
+- Ativado: o ajuste genérico de vibração do DS4 Noodle e o controle nativo do DualSense ficam ativos ao mesmo tempo</value>
   </data>
   <data name="DualSRumbleModes_Tip" xml:space="preserve">
     <value>Modo Preciso (recomendado):
@@ -1108,7 +1108,7 @@ Desativado:
     <value>Deslizar no touchpad para trocar de perfil</value>
   </data>
   <data name="TurnOffDS4WindowsTemporarily" xml:space="preserve">
-    <value>Desligar o DS4Windows temporariamente</value>
+    <value>Desligar o DS4 Noodle temporariamente</value>
   </data>
   <data name="Unplug" xml:space="preserve">
     <value>Desconectar</value>
@@ -1198,7 +1198,7 @@ Desativado:
     <value>Suporte ao controle DS3</value>
   </data>
   <data name="FirstLaunch.DeviceIntroText" xml:space="preserve">
-    <value>Como outros mapeadores ativam por padrão o suporte a vários tipos de dispositivo (Steam Input), o DS4Windows ativa por padrão só a leitura de controles DS4. Aqui você pode ativar o suporte a outros tipos de dispositivo compatíveis. Cuidado ao usar o DS4Windows com outros mapeadores rodando ao mesmo tempo.</value>
+    <value>Como outros mapeadores ativam por padrão o suporte a vários tipos de dispositivo (Steam Input), o DS4 Noodle ativa por padrão só a leitura de controles DS4. Aqui você pode ativar o suporte a outros tipos de dispositivo compatíveis. Cuidado ao usar o DS4 Noodle com outros mapeadores rodando ao mesmo tempo.</value>
   </data>
   <data name="FirstLaunch.DS3EnableCkbLabel" xml:space="preserve">
     <value>Suporte a dispositivos DS3</value>
@@ -1702,7 +1702,7 @@ Desativado:
     <value>Pasta do programa</value>
   </data>
   <data name="SaveWhere.AppDataDescText" xml:space="preserve">
-    <value>Para quem prefere uma instalação normal. Configurações salvas em %appdata%\DS4Windows</value>
+    <value>Para quem prefere uma instalação normal. Configurações salvas em %appdata%\DS4Noodle</value>
   </data>
   <data name="SaveWhere.DontDelete" xml:space="preserve">
     <value>Não apagar as outras configurações ainda</value>
@@ -1752,13 +1752,13 @@ Bluetooth (opcional): segure o botão PS e o Share por 3 segundos. A barra de lu
     <value>(Opcional) Passo 4: instalar o driver HidHide</value>
   </data>
   <data name="Welcome.Step5HelpText" xml:space="preserve">
-    <value>Use o driver FakerInput para oferecer ao sistema todo um teclado virtual, mouse relativo e mouse absoluto. Permite usar eventos virtuais de teclado e mouse em situações em que o SendInput falha, como processos e jogos com privilégio elevado, janelas do UAC e anti-cheats que bloqueiam eventos do SendInput. O FakerInput é necessário para o DS4Windows funcionar em alguns jogos com anti-cheat, como o Valorant.</value>
+    <value>Use o driver FakerInput para oferecer ao sistema todo um teclado virtual, mouse relativo e mouse absoluto. Permite usar eventos virtuais de teclado e mouse em situações em que o SendInput falha, como processos e jogos com privilégio elevado, janelas do UAC e anti-cheats que bloqueiam eventos do SendInput. O FakerInput é necessário para o DS4 Noodle funcionar em alguns jogos com anti-cheat, como o Valorant.</value>
   </data>
   <data name="Welcome.Step5Text" xml:space="preserve">
     <value>(Opcional) Passo 5: instalar o driver FakerInput</value>
   </data>
   <data name="Welcome.WinTitle" xml:space="preserve">
-    <value>Bem-vindo ao DS4Windows</value>
+    <value>Bem-vindo ao DS4 Noodle</value>
   </data>
   <data name="SpecialActionEdit.CheckBattery" xml:space="preserve">
     <value>Verificar bateria</value>

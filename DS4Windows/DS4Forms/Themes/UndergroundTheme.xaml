@@ -2088,7 +2088,7 @@
                             <DockPanel>
                                 <!-- Marca (nome provisório) -->
                                 <StackPanel DockPanel.Dock="Top" Margin="20,18,16,16">
-                                    <TextBlock Text="UNDERGROUND" FontSize="20" FontWeight="Black" Foreground="{StaticResource AccentColor}"/>
+                                    <TextBlock Text="DS4 NOODLE" FontSize="20" FontWeight="Black" Foreground="{StaticResource AccentColor}"/>
                                     <Border Height="3" Width="40" HorizontalAlignment="Left" Margin="0,6,0,6" CornerRadius="1.5" Background="{StaticResource UndergroundViolet}"/>
                                     <TextBlock Text="baseado no DS4Windows" FontSize="11" Foreground="{StaticResource UndergroundMuted}"/>
                                 </StackPanel>

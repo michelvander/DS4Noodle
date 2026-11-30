@@ -174,7 +174,7 @@ namespace DS4WinWPF
             if (firstRun && !CreateConfDirSkeleton())
             {
                 MessageBox.Show($"Cannot create config folder structure in {DS4Windows.Global.appdatapath}. Exiting",
-                    "DS4Windows", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "DS4 Noodle", MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown(1);
                 return;
             }
@@ -184,9 +184,9 @@ namespace DS4WinWPF
             AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
             Logger logger = logHolder.Logger;
             string version = DS4Windows.Global.exeversion;
-            logger.Info($"DS4Windows version {version}");
-            logger.Info($"DS4Windows exe file: {DS4Windows.Global.exeFileName}");
-            logger.Info($"DS4Windows Assembly Architecture: {(Environment.Is64BitProcess ? "x64" : "x86")}");
+            logger.Info($"DS4 Noodle version {version} (based on DS4Windows)");
+            logger.Info($"DS4 Noodle exe file: {DS4Windows.Global.exeFileName}");
+            logger.Info($"DS4 Noodle Assembly Architecture: {(Environment.Is64BitProcess ? "x64" : "x86")}");
             logger.Info($"OS Version: {Environment.OSVersion}");
             logger.Info($"OS Product Name: {DS4Windows.Util.GetOSProductName()}");
             logger.Info($"OS Release ID: {DS4Windows.Util.GetOSReleaseId()}");
@@ -281,7 +281,7 @@ namespace DS4WinWPF
             {
                 logHolder.Logger.Error($"License init failed: {ex}");
                 MessageBox.Show($"Não foi possível identificar este computador para a licença.\n\n{ex.Message}",
-                    "DS4Windows - Ativação", MessageBoxButton.OK, MessageBoxImage.Error);
+                    "DS4 Noodle - Ativação", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
 
@@ -445,7 +445,7 @@ namespace DS4WinWPF
         {
             if (!DS4Windows.Global.Save()) //if can't write to file
             {
-                if (MessageBox.Show("Cannot write at current location\nCopy Settings to appdata?", "DS4Windows",
+                if (MessageBox.Show("Cannot write at current location\nCopy Settings to appdata?", "DS4 Noodle",
                     MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
                 {
                     try
@@ -462,13 +462,13 @@ namespace DS4WinWPF
                         }
                     }
                     catch { }
-                    MessageBox.Show("Copy complete, please relaunch DS4Windows and remove settings from Program Directory",
-                        "DS4Windows");
+                    MessageBox.Show("Copy complete, please relaunch DS4 Noodle and remove settings from Program Directory",
+                        "DS4 Noodle");
                 }
                 else
                 {
-                    MessageBox.Show("DS4Windows cannot edit settings here, This will now close",
-                        "DS4Windows");
+                    MessageBox.Show("DS4 Noodle cannot edit settings here, This will now close",
+                        "DS4 Noodle");
                 }
 
                 DS4Windows.Global.appdatapath = null;
@@ -608,7 +608,7 @@ namespace DS4WinWPF
 
                 DS4Windows.Program.rootHub = rootHub;
                 requestClient = new HttpClient();
-                requestClient.DefaultRequestHeaders.Add("User-Agent", "DS4Windows");
+                requestClient.DefaultRequestHeaders.Add("User-Agent", "DS4Noodle");
                 collectTimer = new Timer(GarbageTask, null, 30000, 30000);
 
             });
@@ -625,7 +625,7 @@ namespace DS4WinWPF
             {
                 DS4Windows.Program.rootHub = rootHub;
                 requestClient = new HttpClient();
-                requestClient.DefaultRequestHeaders.Add("User-Agent", "DS4Windows");
+                requestClient.DefaultRequestHeaders.Add("User-Agent", "DS4Noodle");
                 collectTimer = new Timer(GarbageTask, null, 30000, 30000);
             });
             controlThread.Priority = ThreadPriority.Normal;

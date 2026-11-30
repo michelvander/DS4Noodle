@@ -436,7 +436,7 @@ Exemple : tu_es_tilte_boubou_DS4Windows</value>
     <value>Calibration dans le monde réel</value>
   </data>
 <data name="ViGEmPluginFailure" xml:space="preserve">
-    <value>Le plug-in de périphérique ViGEm à rencontré un problème. Probablement un problème interne à ViGEmBus. Fermeture de la connexion. Si le problème persiste, veuillez fermer DS4Windows et redémarrer windows.</value>
+    <value>Le plug-in de périphérique ViGEm à rencontré un problème. Probablement un problème interne à ViGEmBus. Fermeture de la connexion. Si le problème persiste, veuillez fermer DS4 Noodle et redémarrer windows.</value>
   </data>
   <data name="CRC32Fail" xml:space="preserve">
     <value>Vérfications d'intégrité des données du périphérique échouées. Fermeture du périphérique.</value>
@@ -496,7 +496,7 @@ Exemple : tu_es_tilte_boubou_DS4Windows</value>
     <value>Dans certaines situations, il peut être utile de limiter la valeur de sortie maximale émise par le stick analogique. Cette fonction permet ainsi de limiter la valeur de sortie du stick analogique.</value>
   </data>
   <data name="AntiDeadzoneTooltip" xml:space="preserve">
-    <value>L'anti-zone morte agit comme un décalage à associer à un axe pour indiquer la valeur de sortie minimale générée après qu'un axe ait quitté sa zone morte assignée. Ceci vise principalement à faciliter le mappage d'une valeur de zone morte attribuée à un axe dans un jeu vidéo. Par exemple, la zone morte typique attribuée pour XInput LS dans un jeu vidéo est d'environ 8000 (25%). Sans anti-zone morte assignée, un axe devrait dépasser la zone morte assignée dans DS4Windows avec la zone morte de l'axe assignée dans le jeu.</value>
+    <value>L'anti-zone morte agit comme un décalage à associer à un axe pour indiquer la valeur de sortie minimale générée après qu'un axe ait quitté sa zone morte assignée. Ceci vise principalement à faciliter le mappage d'une valeur de zone morte attribuée à un axe dans un jeu vidéo. Par exemple, la zone morte typique attribuée pour XInput LS dans un jeu vidéo est d'environ 8000 (25%). Sans anti-zone morte assignée, un axe devrait dépasser la zone morte assignée dans DS4 Noodle avec la zone morte de l'axe assignée dans le jeu.</value>
   </data>
   <data name="StickInputCurveTooltip" xml:space="preserve">
     <value>ANCIEN PARAMÈTRE OBSOLÈTE. Avant d'appliquer toute information de zone morte, essayez d'utiliser une courbe basée sur les coordonnées d'entrée brutes.</value>
@@ -571,7 +571,7 @@ Le réglage de rotation est destiné à aider à corriger l'orientation d'un sti
 
 - Désactivé : la vibration sera redimensionnée nativement par le contrôleur en fonction du niveau de puissance défini (meilleure qualité)
 
-- Activé : la mise à l'échelle des vibrations natives DS4Windows et le contrôle natif de DualSense seront actifs</value>
+- Activé : la mise à l'échelle des vibrations natives DS4 Noodle et le contrôle natif de DualSense seront actifs</value>
   </data>
   <data name="DualSRumbleModes_Tip" xml:space="preserve">
     <value>Mode Précision (recommandé) :
@@ -655,7 +655,7 @@ Désactivé:
     <value>Faites glisser sur le pavé tactile pour changer de profil</value>
   </data>
   <data name="TurnOffDS4WindowsTemporarily" xml:space="preserve">
-    <value>Désactiver temporairement DS4Windows</value>
+    <value>Désactiver temporairement DS4 Noodle</value>
   </data>
   <data name="Unplug" xml:space="preserve">
     <value>Débrancher</value>

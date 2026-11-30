@@ -15,7 +15,7 @@
                 <Image Source="pack://application:,,,/DS4Windows;component/Resources/DS4W.ico" Width="48" Height="48" Margin="0,0,14,0"
                        RenderOptions.BitmapScalingMode="HighQuality" />
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="UNDERGROUND" FontSize="22" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
+                    <TextBlock Text="DS4 NOODLE" FontSize="22" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
                     <!-- Texto definido no code-behind: versão modificada + data + GPLv3 -->
                     <Label x:Name="headerLb" Content="" Padding="0,2,0,0" Foreground="{DynamicResource MutedForeground}" />
                 </StackPanel>
@@ -805,7 +805,7 @@ dondrakon - Ukranian
                                                 Use FakerInput driver to expose system-wide virtual keyboard, relative mouse, and absolute mouse.
                                                 Allows virtual KB+M events to be usable in some situations when SendInput fails.
                                                 Such situations are elevated process and games, UAC prompts, and anti-cheat systems that block SendInput events.
-                                                Use of FakerInput is necessary to allow DS4Windows to work with some games with anti-cheat protection
+                                                Use of FakerInput is necessary to allow DS4 Noodle to work with some games with anti-cheat protection
                                                 like Valorant.
                                             </TextBlock.Text>
                                         </TextBlock>

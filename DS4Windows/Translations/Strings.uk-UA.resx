@@ -157,7 +157,7 @@
     <value>Перевірка оновлень</value>
   </data>
   <data name="CheckUpdateStartup" xml:space="preserve">
-    <value>Перевірка оновлень DS4Windows при запуску</value>
+    <value>Перевірка оновлень DS4 Noodle при запуску</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Очистити</value>

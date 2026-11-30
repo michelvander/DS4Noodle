@@ -4,14 +4,14 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="DS4Windows - Ativação" Width="480" SizeToContent="Height"
+        Title="DS4 Noodle - Ativação" Width="480" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Style="{DynamicResource WindowStyle}">
     <StackPanel>
         <!-- Cabeçalho com a marca -->
         <Border Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}" BorderThickness="0,0,0,1" Padding="20,14">
             <StackPanel>
-                <TextBlock Text="UNDERGROUND" FontSize="18" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
+                <TextBlock Text="DS4 NOODLE" FontSize="18" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
                 <TextBlock x:Name="statusTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="Ativação" Margin="0,8,0,0" />
                 <TextBlock x:Name="statusDetail" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForeground}" />
             </StackPanel>
