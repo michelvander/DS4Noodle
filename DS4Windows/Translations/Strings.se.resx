@@ -157,7 +157,7 @@
     <value>Sök efter uppdateringar nu</value>
   </data>
   <data name="CheckUpdateStartup" xml:space="preserve">
-    <value>Sök efter uppdateringar när DS4Windows startar</value>
+    <value>Sök efter uppdateringar när DS4 Noodle startar</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Rensa</value>
@@ -437,7 +437,7 @@ Exempel: whyme_DS4Windows</value>
     <value>Riktiga världen Kalibrering</value>
   </data>
   <data name="ViGEmPluginFailure" xml:space="preserve">
-    <value>ViGEm Device Plugin misslyckades. Troligtvis ett internt ViGEmBus-problem. Stängande anslutning. Om problemet kvarstår, stäng DS4Windows och starta sedan om Windows.</value>
+    <value>ViGEm Device Plugin misslyckades. Troligtvis ett internt ViGEmBus-problem. Stängande anslutning. Om problemet kvarstår, stäng DS4 Noodle och starta sedan om Windows.</value>
   </data>
   <data name="CRC32Fail" xml:space="preserve">
     <value>Dataintegritetskontroller misslyckades för trådlös enhet. Stängningsanordning.</value>
@@ -497,7 +497,7 @@ Exempel: whyme_DS4Windows</value>
     <value>I vissa situationer kan det vara användbart att begränsa det maximala värdet som matas ut av den analoga utgångsspaken. Max Output tillåter strypning av det slutliga utgångsvärdet för den analoga spaken.</value>
   </data>
   <data name="AntiDeadzoneTooltip" xml:space="preserve">
-    <value>En anti-dödzon fungerar som en offset för användning med en axel för att beteckna det lägsta utgångsvärdet som genereras efter att en axel har lämnat sin tilldelade dödzon. Detta är främst tänkt att hjälpa till med att kartlägga en axel till det tilldelade dödzonsvärdet som används för en axel i ett videospel. Till exempel är den typiska tilldelade dödzonen för XInput LS i ett videospel runt 8000 (25%). Utan någon anti-dödzon tilldelad skulle en axel behöva flytta förbi den tilldelade dödzonen i DS4Windows tillsammans med spelets tilldelade dödzon.</value>
+    <value>En anti-dödzon fungerar som en offset för användning med en axel för att beteckna det lägsta utgångsvärdet som genereras efter att en axel har lämnat sin tilldelade dödzon. Detta är främst tänkt att hjälpa till med att kartlägga en axel till det tilldelade dödzonsvärdet som används för en axel i ett videospel. Till exempel är den typiska tilldelade dödzonen för XInput LS i ett videospel runt 8000 (25%). Utan någon anti-dödzon tilldelad skulle en axel behöva flytta förbi den tilldelade dödzonen i DS4 Noodle tillsammans med spelets tilldelade dödzon.</value>
   </data>
   <data name="StickInputCurveTooltip" xml:space="preserve">
     <value>GAMMAL FÖRALDAD INSTÄLLNING. Försök att tillämpa en kurva baserad på råa indatakoordinater innan någon dödzonsinformation tillämpas. Ostadig</value>

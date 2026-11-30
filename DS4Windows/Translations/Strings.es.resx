@@ -156,7 +156,7 @@
     <value>Buscar actualizaciones</value>
   </data>
   <data name="CheckUpdateStartup" xml:space="preserve">
-    <value>Buscar actualizaciones de DS4Windows al iniciar</value>
+    <value>Buscar actualizaciones de DS4 Noodle al iniciar</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Vaciar</value>

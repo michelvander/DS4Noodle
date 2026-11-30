@@ -100,7 +100,7 @@ namespace DS4Windows.Licensing
 
         static LicenseManager()
         {
-            http.DefaultRequestHeaders.UserAgent.ParseAdd($"DS4Windows/{Global.exeversion}");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"DS4Noodle/{Global.exeversion}");
         }
 
         public string TrialTimeLeftText
