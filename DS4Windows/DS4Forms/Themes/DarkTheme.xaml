@@ -1931,4 +1931,6 @@
     <Style BasedOn="{StaticResource GroupBoxStyle}" TargetType="{x:Type GroupBox}" />
     <Style BasedOn="{StaticResource ThumbStyle}" TargetType="{x:Type Thumb}" />
     <Style BasedOn="{StaticResource ScrollViewerStyle}" TargetType="{x:Type ScrollViewer}" />
+    <!-- Botão principal: no tema Escuro é igual ao botão comum (só o Underground destaca) -->
+    <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ButtonStyle}" />
 </ResourceDictionary>
