@@ -682,7 +682,7 @@ namespace DS4Windows
 
         public const int CONFIG_VERSION = 5;
         public const int APP_CONFIG_VERSION = 2;
-        public const string ASSEMBLY_RESOURCE_PREFIX = "pack://application:,,,/DS4Windows;";
+        public const string ASSEMBLY_RESOURCE_PREFIX = "pack://application:,,,/DS4Noodle;";
         public const string RESOURCES_PREFIX = "/DS4Noodle;component/Resources";
         // Need to add additional probing path in code starting with .NET 6.
         public const string PROBING_PATH = "Lang";
