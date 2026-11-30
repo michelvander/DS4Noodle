@@ -27,20 +27,24 @@ namespace DS4WinWPF
     [System.Security.SuppressUnmanagedCodeSecurity]
     public static class StartupMethods
     {
-        public static string lnkpath = Environment.GetFolderPath(Environment.SpecialFolder.Startup) + "\\DS4Windows.lnk";
+        public const string LNK_NAME = "DS4Noodle.lnk";
+        public const string TASK_NAME = "RunDS4Noodle";
+        private const string LEGACY_LNK_NAME = "DS4Windows.lnk";
+        private const string LEGACY_TASK_NAME = "RunDS4Windows";
+        public static string lnkpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), LNK_NAME);
         private static string taskBatPath = Path.Combine(DS4Windows.Global.exedirpath, "task.bat");
 
         public static bool HasStartProgEntry()
         {
             // Exception handling should not be needed here. Method handles most cases
-            bool exists = File.Exists(Environment.GetFolderPath(Environment.SpecialFolder.Startup) + "\\DS4Windows.lnk");
+            bool exists = File.Exists(lnkpath);
             return exists;
         }
 
         public static bool HasTaskEntry()
         {
             TaskService ts = new TaskService();
-            Task tasker = ts.FindTask("RunDS4Windows");
+            Task tasker = ts.FindTask(TASK_NAME);
             return tasker != null;
         }
 
@@ -87,7 +91,7 @@ namespace DS4WinWPF
         public static void DeleteOldTaskEntry()
         {
             TaskService ts = new TaskService();
-            Task tasker = ts.FindTask("RunDS4Windows");
+            Task tasker = ts.FindTask(TASK_NAME);
             if (tasker != null)
             {
                 foreach(Microsoft.Win32.TaskScheduler.Action act in tasker.Definition.Actions)
@@ -97,7 +101,7 @@ namespace DS4WinWPF
                         ExecAction temp = act as ExecAction;
                         if (temp.Path != taskBatPath)
                         {
-                            ts.RootFolder.DeleteTask("RunDS4Windows");
+                            ts.RootFolder.DeleteTask(TASK_NAME);
                             break;
                         }
                     }
@@ -135,16 +139,16 @@ namespace DS4WinWPF
             td.Principal.RunLevel = TaskRunLevel.Highest;
             td.Settings.StopIfGoingOnBatteries = false;
             td.Settings.DisallowStartIfOnBatteries = false;
-            ts.RootFolder.RegisterTaskDefinition("RunDS4Windows", td);
+            ts.RootFolder.RegisterTaskDefinition(TASK_NAME, td);
         }
 
         public static void DeleteTaskEntry()
         {
             TaskService ts = new TaskService();
-            Task tasker = ts.FindTask("RunDS4Windows");
+            Task tasker = ts.FindTask(TASK_NAME);
             if (tasker != null)
             {
-                ts.RootFolder.DeleteTask("RunDS4Windows");
+                ts.RootFolder.DeleteTask(TASK_NAME);
             }
         }
 
@@ -157,11 +161,60 @@ namespace DS4WinWPF
         public static void LaunchOldTask()
         {
             TaskService ts = new TaskService();
-            Task tasker = ts.FindTask("RunDS4Windows");
+            Task tasker = ts.FindTask(TASK_NAME);
             if (tasker != null)
             {
                 tasker.Run("");
             }
+        }
+
+        /// <summary>
+        /// Troca as entradas antigas de inicialização ("DS4Windows.lnk" / tarefa "RunDS4Windows")
+        /// pelas novas, mas só as que apontam para ESTA pasta: as de um DS4Windows original
+        /// instalado em outro lugar ficam intactas.
+        /// </summary>
+        public static void MigrateLegacyStartupEntries()
+        {
+            string dir = DS4Windows.Global.exedirpath;
+            try
+            {
+                string oldLnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), LEGACY_LNK_NAME);
+                if (File.Exists(oldLnk) && !File.Exists(lnkpath))
+                {
+                    string target = ResolveShortcut(oldLnk);
+                    if (!string.IsNullOrEmpty(target) &&
+                        string.Equals(Path.GetDirectoryName(target), dir, StringComparison.OrdinalIgnoreCase))
+                    {
+                        WriteStartProgEntry();
+                        File.Delete(oldLnk);
+                    }
+                }
+            }
+            catch { /* conveniência: em caso de erro, o usuário reativa nas configurações */ }
+
+            try
+            {
+                TaskService ts = new TaskService();
+                Task old = ts.FindTask(LEGACY_TASK_NAME);
+                if (old != null && ts.FindTask(TASK_NAME) == null)
+                {
+                    bool ours = false;
+                    foreach (Microsoft.Win32.TaskScheduler.Action act in old.Definition.Actions)
+                    {
+                        if (act is ExecAction exec &&
+                            string.Equals(exec.Path, taskBatPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            ours = true;
+                        }
+                    }
+                    if (ours)
+                    {
+                        WriteTaskEntry();                           // cria a nova (precisa de admin)
+                        ts.RootFolder.DeleteTask(LEGACY_TASK_NAME); // só remove se a nova foi criada
+                    }
+                }
+            }
+            catch { /* sem admin: a tarefa antiga continua funcionando */ }
         }
 
         private static string ResolveShortcut(string filePath)
@@ -199,7 +252,7 @@ namespace DS4WinWPF
                 string temp = string.Empty;
                 w.WriteLine("@echo off"); // Turn off echo
                 w.WriteLine("SET mypath=\"%~dp0\"");
-                temp = $"cmd.exe /c start \"RunDS4Windows\" %mypath%\\{DS4Windows.Global.exeFileName} -m";
+                temp = $"cmd.exe /c start \"RunDS4Noodle\" %mypath%\\{DS4Windows.Global.exeFileName} -m";
                 w.WriteLine(temp);
                 w.WriteLine("exit");
             }

@@ -93,8 +93,8 @@ namespace DS4Windows.Licensing
 
         private LicenseManager()
         {
-            string dir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DS4Windows");
+            // Mesma pasta local do app (%LOCALAPPDATA%\DS4Noodle); a antiga é copiada na migração.
+            string dir = Global.localAppDataPpath;
             storePath = Path.Combine(dir, "license.json");
         }
 

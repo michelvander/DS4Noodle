@@ -592,8 +592,49 @@ namespace DS4Windows
         public static string appdatapath;
         public static bool firstRun = false;
         public static bool multisavespots = false;
-        public static string appDataPpath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + "\\DS4Windows";
-        public static string localAppDataPpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DS4Windows");
+        // DS4 Noodle usa pastas próprias para não dividir perfis/configurações com um DS4Windows
+        // original instalado no mesmo PC. MigrateLegacyDataFolders() copia as antigas na 1ª execução.
+        public const string APP_DATA_FOLDER = "DS4Noodle";
+        public const string LEGACY_APP_DATA_FOLDER = "DS4Windows";
+        public static string appDataPpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), APP_DATA_FOLDER);
+        public static string localAppDataPpath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), APP_DATA_FOLDER);
+
+        /// <summary>
+        /// Primeira execução do DS4 Noodle: se a pasta nova não existe e a do DS4Windows existe,
+        /// copia (não move) o conteúdo, para manter perfis, configurações e a licença sem afetar
+        /// um DS4Windows original que continue instalado. Nunca sobrescreve nada.
+        /// </summary>
+        public static void MigrateLegacyDataFolders()
+        {
+            CopyLegacyFolder(Environment.SpecialFolder.ApplicationData);
+            CopyLegacyFolder(Environment.SpecialFolder.LocalApplicationData);
+        }
+
+        private static void CopyLegacyFolder(Environment.SpecialFolder root)
+        {
+            try
+            {
+                string baseDir = Environment.GetFolderPath(root);
+                string oldDir = Path.Combine(baseDir, LEGACY_APP_DATA_FOLDER);
+                string newDir = Path.Combine(baseDir, APP_DATA_FOLDER);
+                if (Directory.Exists(newDir) || !Directory.Exists(oldDir)) return;
+
+                foreach (string dir in Directory.GetDirectories(oldDir, "*", SearchOption.AllDirectories))
+                {
+                    Directory.CreateDirectory(Path.Combine(newDir, Path.GetRelativePath(oldDir, dir)));
+                }
+                Directory.CreateDirectory(newDir);
+                foreach (string file in Directory.GetFiles(oldDir, "*", SearchOption.AllDirectories))
+                {
+                    string dest = Path.Combine(newDir, Path.GetRelativePath(oldDir, file));
+                    if (!File.Exists(dest)) File.Copy(file, dest);
+                }
+            }
+            catch
+            {
+                // Migração é conveniência: se falhar, o app segue como instalação nova.
+            }
+        }
         public static bool runHotPlug = false;
         public static string[] tempprofilename = new string[TEST_PROFILE_ITEM_COUNT] { string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty, string.Empty };
         public static bool[] useTempProfile = new bool[TEST_PROFILE_ITEM_COUNT] { false, false, false, false, false, false, false, false, false };
