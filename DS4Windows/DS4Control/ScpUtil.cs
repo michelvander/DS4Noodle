@@ -92,6 +92,7 @@ namespace DS4Windows
         Default,
         Light,
         Dark,
+        Underground, // sempre no fim: o índice é o SelectedIndex do combo de tema
     }
 
     public class ControlActionData

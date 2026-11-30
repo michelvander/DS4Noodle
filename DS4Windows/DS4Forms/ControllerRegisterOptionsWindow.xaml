@@ -77,13 +77,13 @@
 
             <TabItem x:Name="switchProOptsTabItem" Header="Switch Pro" Visibility="Collapsed">
                 <StackPanel Visibility="{Binding Visible, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="4">
-                    <TextBlock Foreground="#FFDE4343" FontWeight="Bold">
+                    <TextBlock Foreground="{DynamicResource DangerHeaderColor}" FontWeight="Bold">
                         <Run Text="*  -  " />
                         <Run Text="{lex:Loc ChangeOnNewDeviceConn}" />
                     </TextBlock>
 
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <TextBlock Text="*" Foreground="Red" />
+                        <TextBlock Text="*" Foreground="{DynamicResource DangerTextColor}" />
                         <CheckBox Content="{lex:Loc ControllerRegOptWin.EnableHomeLED}" IsChecked="{Binding Options.EnableHomeLED, FallbackValue='False'}" Margin="8,0,0,0" />
                     </StackPanel>
                 </StackPanel>
@@ -91,7 +91,7 @@
 
             <TabItem x:Name="joyConOptsTabItem" Header="JoyCon" Visibility="Collapsed">
                 <StackPanel Visibility="{Binding Visible, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="4">
-                    <TextBlock Foreground="#FFDE4343" FontWeight="Bold">
+                    <TextBlock Foreground="{DynamicResource DangerHeaderColor}" FontWeight="Bold">
                         <Run Text="*  -  " />
                         <Run Text="{lex:Loc ChangeOnNewDeviceConn}" />
                     </TextBlock>
@@ -99,13 +99,13 @@
                     <GroupBox Header="{lex:Loc UI.JoyConGlobalOptions}" Margin="0,8,0,0">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="*" Foreground="Red" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="*" Foreground="{DynamicResource DangerTextColor}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <Label Content="{lex:Loc ControllerRegOptWin.LinkMode}" ContentStringFormat="{}{0}:" />
                                 <ComboBox ItemsSource="{Binding Path=LinkModes}" DisplayMemberPath="DisplayName" SelectedValuePath="ChoiceValue" SelectedValue="{Binding ParentOptions.LinkedMode}" Margin="8,0,0,0" />
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                <TextBlock Text="*" Foreground="Red" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="*" Foreground="{DynamicResource DangerTextColor}" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <Label Content="{lex:Loc ControllerRegOptWin.JoinedGyroProvider}" ContentStringFormat="{}{0}:" />
                                 <ComboBox ItemsSource="{Binding Path=JoinGyroOptions}" DisplayMemberPath="DisplayName" SelectedValuePath="ChoiceValue" SelectedValue="{Binding ParentOptions.JoinGyroProv}" Margin="8,0,0,0" />
                             </StackPanel>
@@ -113,7 +113,7 @@
                     </GroupBox>
 
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <TextBlock Text="*" Foreground="Red" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="*" Foreground="{DynamicResource DangerTextColor}" Margin="0,0,8,0" VerticalAlignment="Center" />
                         <CheckBox Content="{lex:Loc ControllerRegOptWin.EnableHomeLED}" IsChecked="{Binding Options.EnableHomeLED, FallbackValue='False'}" />
                     </StackPanel>
                 </StackPanel>

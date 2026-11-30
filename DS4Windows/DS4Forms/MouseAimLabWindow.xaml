@@ -52,9 +52,9 @@
                                  white was invisible against the light theme's white background. -->
                             <Path x:Name="guidePath" StrokeThickness="16" StrokeDashArray="1.5 1.5" Opacity="0.28"
                                   Stroke="{DynamicResource ForegroundColor}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
-                            <Polyline x:Name="mousePoly" Stroke="#FF3881D8" StrokeThickness="2" />
-                            <Ellipse x:Name="cursorDot" Width="10" Height="10" Fill="#FF3881D8" />
-                            <Ellipse x:Name="stickDot" Width="12" Height="12" Fill="#FFFFB020" />
+                            <Polyline x:Name="mousePoly" Stroke="{DynamicResource MouseAimTrailColor}" StrokeThickness="2" />
+                            <Ellipse x:Name="cursorDot" Width="10" Height="10" Fill="{DynamicResource MouseAimTrailColor}" />
+                            <Ellipse x:Name="stickDot" Width="12" Height="12" Fill="{DynamicResource MouseAimStickColor}" />
                         </Canvas>
                     </Border>
 
@@ -73,8 +73,8 @@
                             <TextBlock Text="{lex:Loc MouseAimLab.StickResponse}" FontWeight="Bold" Margin="0,0,0,4" />
                             <Canvas x:Name="stickCanvas" Width="130" Height="130" HorizontalAlignment="Left" ClipToBounds="True">
                                 <Rectangle Width="130" Height="130" Stroke="{DynamicResource ForegroundColor}" />
-                                <Ellipse x:Name="stickDeadEllipse" Width="130" Height="130" Fill="#4FCF1F1F" />
-                                <Rectangle x:Name="stickValRec" Width="6" Height="6" Canvas.Left="62" Canvas.Top="62" Fill="#FFFFB020" />
+                                <Ellipse x:Name="stickDeadEllipse" Width="130" Height="130" Fill="{DynamicResource ReadingsDeadZoneFill}" />
+                                <Rectangle x:Name="stickValRec" Width="6" Height="6" Canvas.Left="62" Canvas.Top="62" Fill="{DynamicResource MouseAimStickColor}" />
                             </Canvas>
                             <TextBlock Text="{lex:Loc MouseAimLab.LegendYellow}" Opacity="0.7" Margin="0,4,0,0" />
                             <TextBlock Text="{lex:Loc MouseAimLab.LegendBlue}" Opacity="0.7" />

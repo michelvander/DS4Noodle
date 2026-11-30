@@ -1251,7 +1251,7 @@
 
                         <TabItem Header="{lex:Loc Passthru}" Visibility="Collapsed">
                             <StackPanel>
-                                <TextBlock Foreground="Red" Text="{lex:Loc DS4LightbarPassthruDisabled}" TextWrapping="Wrap"
+                                <TextBlock Foreground="{DynamicResource DangerTextColor}" Text="{lex:Loc DS4LightbarPassthruDisabled}" TextWrapping="Wrap"
                                            Visibility="{Binding UsingMinViGEm173333, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}">
                                 </TextBlock>
                             </StackPanel>
@@ -1565,7 +1565,7 @@
                             </TabItem>
                             <TabItem Header="{lex:Loc Passthru}" Visibility="Collapsed">
                                 <StackPanel>
-                                    <TextBlock Foreground="Red" Visibility="{Binding UsingMinViGEm173333, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
+                                    <TextBlock Foreground="{DynamicResource DangerTextColor}" Visibility="{Binding UsingMinViGEm173333, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
                                                Text="{lex:Loc ViGEm117MinNeeded}">
                                     </TextBlock>
                                 </StackPanel>
@@ -2019,7 +2019,7 @@
 
                             <TabItem Header="{lex:Loc Passthru}" Visibility="Collapsed">
                                 <StackPanel x:Name="passthruPanel">
-                                    <TextBlock Foreground="Red"
+                                    <TextBlock Foreground="{DynamicResource DangerTextColor}"
                                                Visibility="{Binding UsingMinViGEm173333, Mode=OneWay, Converter={StaticResource InvertBoolToVisibilityConverter}}"
                                                Text="{lex:Loc ViGEm117MinNeeded}">
                                     </TextBlock>

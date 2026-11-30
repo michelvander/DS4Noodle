@@ -81,6 +81,7 @@ namespace DS4WinWPF
             [DS4Windows.AppThemeChoice.Default] = "DS4Forms/Themes/DefaultTheme.xaml",
             [DS4Windows.AppThemeChoice.Light] = "DS4Forms/Themes/DefaultTheme.xaml",
             [DS4Windows.AppThemeChoice.Dark] = "DS4Forms/Themes/DarkTheme.xaml",
+            [DS4Windows.AppThemeChoice.Underground] = "DS4Forms/Themes/UndergroundTheme.xaml",
         };
 
         public event EventHandler ThemeChanged;
