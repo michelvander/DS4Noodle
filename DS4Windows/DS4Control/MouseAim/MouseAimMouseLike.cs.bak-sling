@@ -1,0 +1,632 @@
+/*
+DS4Windows
+Copyright (C) 2023  Travis Nickles
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+
+namespace DS4Windows
+{
+    /// <summary>
+    /// Model of how the GAME turns a stick deflection into camera speed:
+    /// G(s) = degrees per second for a stick magnitude s (0..1). Zero up to the game's
+    /// own deadzone, then a monotone curve through the calibrated points (monotone cubic,
+    /// Fritsch-Carlson), so G can be inverted exactly. Pure and IO-free (unit tested).
+    /// </summary>
+    public sealed class GameCurve
+    {
+        private readonly double[] xs;   // knots: stick magnitude, strictly increasing, xs[0] = deadzone
+        private readonly double[] ys;   // deg/s, strictly increasing, ys[0] = 0
+        private readonly double[] ms;   // tangents
+        // First segment (deadzone -> first measured point) as a power law: games turn very
+        // slowly right past their deadzone (power / S curves), and a cubic through (dz, 0)
+        // overestimates that region badly. The exponent comes from the first two points.
+        private readonly double firstK;
+
+        public double Deadzone { get; }
+        public double MaxOmega { get; }
+        public bool IsCalibrated { get; }
+
+        private GameCurve(double[] x, double[] y, bool calibrated)
+        {
+            xs = x;
+            ys = y;
+            Deadzone = x[0];
+            MaxOmega = y[y.Length - 1];
+            IsCalibrated = calibrated;
+            ms = ComputeTangents(x, y);
+            firstK = 1.0;
+            if (x.Length >= 3 && y[1] > 0 && y[2] > y[1])
+            {
+                double r = (x[2] - x[0]) / (x[1] - x[0]);
+                if (r > 1.0001)
+                {
+                    firstK = Math.Clamp(Math.Log(y[2] / y[1]) / Math.Log(r), 0.5, 4.0);
+                }
+            }
+        }
+
+        /// <summary>Uncalibrated fallback: linear from the deadzone to maxOmega at full stick.</summary>
+        public static GameCurve Linear(double deadzone, double maxOmega)
+        {
+            deadzone = Math.Clamp(deadzone, 0.0, 0.9);
+            maxOmega = Math.Max(1.0, maxOmega);
+            return new GameCurve(new[] { deadzone, 1.0 }, new[] { 0.0, maxOmega }, false);
+        }
+
+        /// <summary>
+        /// Build from measured points (stick magnitude, deg/s). Points at or below the
+        /// deadzone, and points that are not faster than the previous one, are dropped.
+        /// Missing full-stick point is extrapolated from the last segment.
+        /// Returns null when fewer than one usable point remains.
+        /// </summary>
+        public static GameCurve FromPoints(double deadzone, IEnumerable<(double s, double w)> points)
+        {
+            deadzone = Math.Clamp(deadzone, 0.0, 0.9);
+            var list = new List<(double s, double w)>();
+            foreach (var p in points)
+            {
+                if (double.IsNaN(p.s) || double.IsNaN(p.w) || double.IsInfinity(p.w)) continue;
+                double s = Math.Clamp(p.s, 0.0, 1.0);
+                if (s <= deadzone + 1e-4 || p.w <= 0) continue;
+                list.Add((s, p.w));
+            }
+            list.Sort((a, b) => a.s.CompareTo(b.s));
+
+            var x = new List<double> { deadzone };
+            var y = new List<double> { 0.0 };
+            foreach (var p in list)
+            {
+                if (p.s <= x[x.Count - 1] + 1e-4) continue;      // duplicate stick value
+                if (p.w <= y[y.Count - 1]) continue;              // non-monotone measurement
+                x.Add(p.s);
+                y.Add(p.w);
+            }
+            if (x.Count < 2) return null;
+
+            if (x[x.Count - 1] < 0.999)
+            {
+                int n = x.Count;
+                double slope = (y[n - 1] - y[n - 2]) / (x[n - 1] - x[n - 2]);
+                x.Add(1.0);
+                y.Add(y[n - 1] + slope * (1.0 - x[n - 1]));
+            }
+            else
+            {
+                x[x.Count - 1] = 1.0;
+            }
+
+            return new GameCurve(x.ToArray(), y.ToArray(), true);
+        }
+
+        /// <summary>Camera speed (deg/s, >= 0) for stick magnitude s (0..1).</summary>
+        public double Eval(double s)
+        {
+            if (double.IsNaN(s)) return 0.0;
+            s = Math.Abs(s);
+            if (s <= xs[0]) return 0.0;
+            if (s >= 1.0) return MaxOmega;
+            if (s < xs[1])
+            {
+                return ys[1] * Math.Pow((s - xs[0]) / (xs[1] - xs[0]), firstK);
+            }
+
+            int i = Array.BinarySearch(xs, s);
+            if (i >= 0) return ys[i];
+            i = ~i - 1;                       // segment [i, i+1]
+            if (i < 0) return 0.0;
+            if (i >= xs.Length - 1) return MaxOmega;
+
+            double h = xs[i + 1] - xs[i];
+            double t = (s - xs[i]) / h;
+            double t2 = t * t, t3 = t2 * t;
+            double h00 = 2 * t3 - 3 * t2 + 1;
+            double h10 = t3 - 2 * t2 + t;
+            double h01 = -2 * t3 + 3 * t2;
+            double h11 = t3 - t2;
+            return h00 * ys[i] + h10 * h * ms[i] + h01 * ys[i + 1] + h11 * h * ms[i + 1];
+        }
+
+        /// <summary>
+        /// Smallest stick magnitude whose speed is >= omega (deg/s). 0 for omega <= 0,
+        /// 1 for omega >= MaxOmega. For tiny positive omega this is just past the deadzone,
+        /// which is exactly the anti-deadzone the game needs.
+        /// </summary>
+        public double Inverse(double omega)
+        {
+            if (double.IsNaN(omega) || omega <= 0) return 0.0;
+            if (omega >= MaxOmega) return 1.0;
+            double lo = xs[0], hi = 1.0;
+            for (int k = 0; k < 40; k++)
+            {
+                double mid = 0.5 * (lo + hi);
+                if (Eval(mid) < omega) lo = mid; else hi = mid;
+            }
+            return hi;
+        }
+
+        // Fritsch-Carlson monotone cubic tangents.
+        private static double[] ComputeTangents(double[] x, double[] y)
+        {
+            int n = x.Length;
+            var m = new double[n];
+            if (n == 2)
+            {
+                double d = (y[1] - y[0]) / (x[1] - x[0]);
+                m[0] = m[1] = d;
+                return m;
+            }
+
+            var delta = new double[n - 1];
+            for (int i = 0; i < n - 1; i++) delta[i] = (y[i + 1] - y[i]) / (x[i + 1] - x[i]);
+
+            m[0] = delta[0];
+            m[n - 1] = delta[n - 2];
+            for (int i = 1; i < n - 1; i++)
+            {
+                m[i] = (delta[i - 1] * delta[i] <= 0) ? 0.0 : 0.5 * (delta[i - 1] + delta[i]);
+            }
+            for (int i = 0; i < n - 1; i++)
+            {
+                if (delta[i] == 0) { m[i] = 0; m[i + 1] = 0; continue; }
+                double a = m[i] / delta[i];
+                double b = m[i + 1] / delta[i];
+                double r = a * a + b * b;
+                if (r > 9.0)
+                {
+                    double tau = 3.0 / Math.Sqrt(r);
+                    m[i] = tau * a * delta[i];
+                    m[i + 1] = tau * b * delta[i];
+                }
+            }
+            return m;
+        }
+
+        // ---- persistence: "s:deg;s:deg" with invariant culture ----
+
+        public static string FormatPoints(IEnumerable<(double s, double w)> points)
+        {
+            var sb = new StringBuilder();
+            foreach (var p in points)
+            {
+                if (sb.Length > 0) sb.Append(';');
+                sb.Append(p.s.ToString("0.####", CultureInfo.InvariantCulture));
+                sb.Append(':');
+                sb.Append(p.w.ToString("0.##", CultureInfo.InvariantCulture));
+            }
+            return sb.ToString();
+        }
+
+        public static List<(double s, double w)> ParsePoints(string text)
+        {
+            var result = new List<(double s, double w)>();
+            if (string.IsNullOrWhiteSpace(text)) return result;
+            foreach (string part in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] kv = part.Split(':');
+                if (kv.Length != 2) continue;
+                if (double.TryParse(kv[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double s) &&
+                    double.TryParse(kv[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double w))
+                {
+                    result.Add((s, w));
+                }
+            }
+            return result;
+        }
+
+        /// <summary>Calibrated curve from a stored string, or the linear fallback.</summary>
+        public static GameCurve FromStored(string text, double deadzone, double fallbackMaxOmega)
+        {
+            GameCurve c = FromPoints(deadzone, ParsePoints(text));
+            return c ?? Linear(deadzone, fallbackMaxOmega);
+        }
+    }
+
+    /// <summary>Per-axis state of the MouseLike controller.</summary>
+    public sealed class MouseLikeAxisState
+    {
+        /// <summary>Degrees the mouse asked for that the game has not turned yet.</summary>
+        public double Owed;
+        /// <summary>Feed-forward speed (deg/s) after filtering.</summary>
+        public double Ff;
+        /// <summary>Signed speed (deg/s) the game is turning with the stick last sent.</summary>
+        public double LastOmegaSent;
+        /// <summary>Last raw (unfiltered) speed estimate, held between packets.</summary>
+        public double RawOmega;
+        /// <summary>Seconds since the mouse stopped (0 while moving).</summary>
+        public double StoppedFor;
+        /// <summary>Sign of the last confirmed mouse direction on this axis (0 = none yet).</summary>
+        public int LastDir;
+        /// <summary>Degrees moved against LastDir that are not yet a confirmed reversal.</summary>
+        public double OppDeg;
+        /// <summary>Seconds since the first unconfirmed opposite movement.</summary>
+        public double OppAge;
+        /// <summary>Opposite movements ignored as noise (diagnostics).</summary>
+        public int NoiseReversalsIgnored;
+        /// <summary>Confirmed reversals that dropped an old-direction balance (diagnostics).</summary>
+        public int ReversalDrops;
+
+        // One Euro filter state
+        internal bool FiltHas;
+        internal double FiltX, FiltDx;
+
+        public void Reset()
+        {
+            Owed = 0; Ff = 0; LastOmegaSent = 0; RawOmega = 0; StoppedFor = 0; LastDir = 0;
+            OppDeg = 0; OppAge = 0;
+            FiltHas = false; FiltX = 0; FiltDx = 0;
+        }
+    }
+
+    public struct MouseLikeParams
+    {
+        /// <summary>Seconds over which accumulated owed degrees are paid back.</summary>
+        public double OwedTau;
+        /// <summary>Longest time the stick may stay saturated paying a flick (seconds).</summary>
+        public double HoldMaxSec;
+        /// <summary>One Euro min cutoff (Hz). 0 disables the filter.</summary>
+        public double MinCutoff;
+        /// <summary>One Euro beta (per deg/s).</summary>
+        public double Beta;
+        /// <summary>
+        /// Movement against the current direction must add up to this many degrees (within
+        /// ReversalWindowSec) before it counts as a reversal and drops the old balance.
+        /// Sensors often report a few stray counts when the mouse is lifted off the pad;
+        /// without this, those counts cut a fast turn short.
+        /// </summary>
+        public double ReversalMinDeg;
+        public double ReversalWindowSec;
+
+        public static MouseLikeParams Default => new MouseLikeParams
+        {
+            OwedTau = 0.030,
+            HoldMaxSec = 0.150,
+            MinCutoff = 4.0,
+            Beta = 0.01,
+            ReversalMinDeg = 0.3,
+            ReversalWindowSec = 0.030,
+        };
+    }
+
+    /// <summary>
+    /// Pure per-axis step of the MouseLike mode: "the game must turn exactly as many
+    /// degrees as the mouse asked for". Each tick:
+    ///   owed += requested - turnedLastInterval     (closed-loop distance accounting)
+    ///   cmd   = feedForwardSpeed + owed / tau       (clamped to the game's max speed)
+    ///   stick = G^-1(cmd)                           (undoes the game's curve and deadzone)
+    /// A reversal drops the owed degrees; owed is capped so a saturated flick holds the
+    /// stick at most HoldMaxSec; once the mouse stops, only the owed remainder is paid.
+    /// </summary>
+    public static class MouseLikeMath
+    {
+        /// <summary>Centimetres of mouse movement for a 360° turn (NaN when unknown).</summary>
+        public static double CmPer360(double degPerCount, double dpi)
+        {
+            if (!(degPerCount > 0) || !(dpi > 0)) return double.NaN;
+            return 360.0 / degPerCount / dpi * 2.54;
+        }
+
+        /// <summary>Degrees per count that give <paramref name="cmPer360"/> at <paramref name="dpi"/>.</summary>
+        public static double DegPerCountFor(double cmPer360, double dpi)
+        {
+            if (!(cmPer360 > 0) || !(dpi > 0)) return double.NaN;
+            return 360.0 / (cmPer360 / 2.54 * dpi);
+        }
+
+        private const double MinOwedDeg = 0.02;
+        // After the mouse stops, the remaining balance is paid this fast (seconds), so the
+        // aim stops within ~1-3 ticks instead of an exponential tail.
+        private const double StopPayTau = 0.008;
+
+        /// <param name="st">Axis state (mutated).</param>
+        /// <param name="requestedDeg">Degrees the mouse moved on this axis since the last tick.</param>
+        /// <param name="rawOmega">Raw speed estimate (deg/s) for this tick when moving.</param>
+        /// <param name="moving">False once the mouse has been silent past the stop timeout.</param>
+        /// <param name="dt">Seconds since the previous tick (the last stick value was live this long).</param>
+        /// <param name="curve">Game model.</param>
+        /// <param name="p">Tuning.</param>
+        /// <returns>Signed stick deflection -1..1, already quantized to the XInput step.</returns>
+        public static double Step(MouseLikeAxisState st, double requestedDeg, double rawOmega,
+            bool moving, double dt, GameCurve curve, in MouseLikeParams p)
+        {
+            if (dt < 0) dt = 0;
+            if (dt > 0.05) dt = 0.05;
+
+            // 1. Distance accounting for the interval that just ended.
+            double turned = st.LastOmegaSent * dt;
+            // Reversal = the MOUSE changed direction (not the sign of the owed balance: a small
+            // negative balance while still moving forward is a legitimate overshoot correction),
+            // and only once the opposite movement is big enough to be real (lift-off noise).
+            int dir = Math.Sign(requestedDeg);
+            bool reversal = false;
+            if (dir != 0)
+            {
+                if (st.LastDir == 0 || dir == st.LastDir)
+                {
+                    if (st.OppDeg > 0) st.NoiseReversalsIgnored++;
+                    st.LastDir = dir;
+                    st.OppDeg = 0;
+                    st.OppAge = 0;
+                }
+                else
+                {
+                    st.OppDeg += Math.Abs(requestedDeg);
+                    double minDeg = p.ReversalMinDeg > 0 ? p.ReversalMinDeg : 0.0;
+                    if (st.OppDeg >= minDeg)
+                    {
+                        reversal = true;
+                        st.LastDir = dir;
+                        st.OppDeg = 0;
+                        st.OppAge = 0;
+                    }
+                }
+            }
+            if (st.OppDeg > 0)
+            {
+                st.OppAge += dt;
+                if (st.OppAge > Math.Max(0.005, p.ReversalWindowSec))
+                {
+                    // Small opposite wiggle that never grew into a real reversal: noise.
+                    st.NoiseReversalsIgnored++;
+                    st.OppDeg = 0;
+                    st.OppAge = 0;
+                }
+            }
+
+            // Only drop a balance that would keep turning the OLD way; a balance that already
+            // points the new way (overshoot correction) is kept so distance stays exact.
+            if (reversal && st.Owed != 0 && Math.Sign(st.Owed) == -dir)
+            {
+                // Mouse reversed: leftover degrees in the old direction are dropped (a real
+                // mouse would never keep turning the old way either).
+                st.ReversalDrops++;
+                st.Owed = requestedDeg;
+                ResetFilter(st);
+            }
+            else
+            {
+                double before = st.Owed;
+                st.Owed += requestedDeg - turned;
+                // After a stop the game may turn slightly past the owed amount on the last
+                // tick; never let that flip into a debt in the opposite direction.
+                if (!moving && before != 0 && st.Owed != 0 && Math.Sign(st.Owed) != Math.Sign(before))
+                {
+                    st.Owed = 0;
+                }
+            }
+
+            double wmax = curve.MaxOmega;
+            double owedCap = wmax * Math.Max(0.02, p.HoldMaxSec);
+            st.Owed = Math.Clamp(st.Owed, -owedCap, owedCap);
+
+            // 2. Feed-forward speed.
+            if (moving)
+            {
+                st.StoppedFor = 0;
+                st.RawOmega = rawOmega;
+                st.Ff = Filter(st, rawOmega, dt, p);
+            }
+            else
+            {
+                st.StoppedFor += dt;
+                st.RawOmega = 0;
+                st.Ff = 0;
+                ResetFilter(st);
+                if (st.StoppedFor > Math.Max(0.02, p.HoldMaxSec) || Math.Abs(st.Owed) < MinOwedDeg)
+                {
+                    st.Owed = 0;
+                }
+            }
+
+            // 3. Command speed.
+            double tau = moving ? Math.Max(0.005, p.OwedTau) : StopPayTau;
+            double cmd = st.Ff + st.Owed / tau;
+            if (!moving && st.Owed != 0)
+            {
+                // Paying the remainder after a stop: never overshoot it within the next tick.
+                double dtNext = dt > 0.0005 ? dt : 0.002;
+                double maxPay = Math.Abs(st.Owed) / dtNext;
+                cmd = Math.Sign(st.Owed) * Math.Min(Math.Abs(cmd), maxPay);
+            }
+            cmd = Math.Clamp(cmd, -wmax, wmax);
+
+            // 4. Invert the game's curve, quantize to the 16-bit step (round magnitude UP so
+            //    a positive command never lands back inside the game's deadzone), and
+            //    remember the speed actually requested from the game for the next accounting.
+            double mag = curve.Inverse(Math.Abs(cmd));
+            double q = mag <= 0 ? 0.0 : Math.Min(1.0, Math.Ceiling(mag * 32767.0) / 32767.0);
+            double s = Math.Sign(cmd) * q;
+            st.LastOmegaSent = Math.Sign(cmd) * curve.Eval(q);
+            return s;
+        }
+
+        private static void ResetFilter(MouseLikeAxisState st)
+        {
+            st.FiltHas = false;
+            st.FiltX = 0;
+            st.FiltDx = 0;
+        }
+
+        // One Euro filter (Casiez et al.) on the speed estimate.
+        private static double Filter(MouseLikeAxisState st, double x, double dt, in MouseLikeParams p)
+        {
+            if (p.MinCutoff <= 0 || dt <= 0)
+            {
+                st.FiltHas = true;
+                st.FiltX = x;
+                st.FiltDx = 0;
+                return x;
+            }
+            if (!st.FiltHas)
+            {
+                st.FiltHas = true;
+                st.FiltX = x;
+                st.FiltDx = 0;
+                return x;
+            }
+            const double dCutoff = 1.0;
+            double aD = Alpha(dCutoff, dt);
+            double dx = (x - st.FiltX) / dt;
+            st.FiltDx += aD * (dx - st.FiltDx);
+            double cutoff = p.MinCutoff + Math.Max(0, p.Beta) * Math.Abs(st.FiltDx);
+            double a = Alpha(cutoff, dt);
+            st.FiltX += a * (x - st.FiltX);
+            return st.FiltX;
+        }
+
+        private static double Alpha(double cutoffHz, double dt)
+        {
+            double tauF = 1.0 / (2 * Math.PI * cutoffHz);
+            return 1.0 / (1.0 + tauF / dt);
+        }
+    }
+
+    /// <summary>Snapshot of MouseLike diagnostics (shown in the Mouse Aim Lab).</summary>
+    public struct MouseLikeStatsSnapshot
+    {
+        public int Gestures;
+        public double LastFidelity;      // turned / requested, last gesture (NaN = none)
+        public double AvgFidelity;       // average of the last gestures (NaN = none)
+        public double LastRequestedDeg;
+        public double LastTurnedDeg;
+        public double LastMaxStick;      // 0..1
+        public double MaxStick;          // 0..1, since reset
+        public double MaxOwedDeg;
+        public double LastStopMs;        // last packet -> stick back to centre
+        public double AvgStopMs;
+        public double PeakCountsPerSec;
+        public double PollHz;
+        public double SaturatedPct;      // share of moving ticks with the stick pinned at 100%
+        public int NoiseIgnored;
+        public int ReversalDrops;
+    }
+
+    /// <summary>
+    /// Accumulates MouseLike diagnostics per gesture (movement start -> stick back to 0).
+    /// Fidelity compares, on the horizontal axis, the degrees the mouse asked for with the
+    /// degrees the game model says were turned (G(stick) x time). Pure, no IO.
+    /// </summary>
+    public sealed class MouseLikeStats
+    {
+        private const int Keep = 20;
+        private const double MinGestureDeg = 5.0;
+        private readonly double[] fid = new double[Keep];
+        private readonly double[] stops = new double[Keep];
+        private int fidCount, fidNext, stopCount, stopNext;
+
+        private bool inGesture;
+        private double gReq, gTurn, gMaxStick, sinceLastPacket;
+        private bool stopped;
+        private long movingTicks, saturatedTicks;
+        private MouseLikeStatsSnapshot snap = Empty();
+
+        private static MouseLikeStatsSnapshot Empty() => new MouseLikeStatsSnapshot
+        {
+            LastFidelity = double.NaN, AvgFidelity = double.NaN,
+            LastStopMs = double.NaN, AvgStopMs = double.NaN,
+        };
+
+        public void Reset()
+        {
+            fidCount = fidNext = stopCount = stopNext = 0;
+            inGesture = false; gReq = gTurn = gMaxStick = sinceLastPacket = 0; stopped = false;
+            movingTicks = saturatedTicks = 0;
+            snap = Empty();
+        }
+
+        /// <param name="reqDegX">Degrees requested this tick (horizontal).</param>
+        /// <param name="turnedDegX">Degrees the game turned during the interval that just ended (horizontal, model).</param>
+        /// <param name="sx">Stick sent now (horizontal, -1..1).</param>
+        /// <param name="sy">Stick sent now (vertical, -1..1).</param>
+        public void Tick(double reqDegX, double turnedDegX, double sx, double sy, double owedX, double owedY,
+            bool moving, bool hadPacket, double dt, double countsPerSec, double pollHz,
+            int noiseIgnored, int reversalDrops)
+        {
+            double stick = Math.Max(Math.Abs(sx), Math.Abs(sy));
+            snap.MaxStick = Math.Max(snap.MaxStick, stick);
+            snap.MaxOwedDeg = Math.Max(snap.MaxOwedDeg, Math.Max(Math.Abs(owedX), Math.Abs(owedY)));
+            if (hadPacket) snap.PeakCountsPerSec = Math.Max(snap.PeakCountsPerSec, countsPerSec);
+            if (pollHz > 0) snap.PollHz = pollHz;
+            snap.NoiseIgnored = noiseIgnored;
+            snap.ReversalDrops = reversalDrops;
+
+            if (moving)
+            {
+                movingTicks++;
+                if (stick >= 0.999) saturatedTicks++;
+                snap.SaturatedPct = movingTicks > 0 ? 100.0 * saturatedTicks / movingTicks : 0;
+                if (!inGesture)
+                {
+                    inGesture = true;
+                    gReq = gTurn = gMaxStick = 0;
+                }
+                stopped = false;
+                sinceLastPacket = 0;
+            }
+
+            if (!inGesture) return;
+
+            gReq += reqDegX;
+            gTurn += turnedDegX;
+            gMaxStick = Math.Max(gMaxStick, stick);
+
+            if (!moving)
+            {
+                if (!stopped)
+                {
+                    stopped = true;
+                    sinceLastPacket = 0;
+                }
+                sinceLastPacket += dt;
+                if (stick == 0)
+                {
+                    inGesture = false;
+                    stops[stopNext] = sinceLastPacket * 1000.0;
+                    stopNext = (stopNext + 1) % Keep;
+                    stopCount = Math.Min(Keep, stopCount + 1);
+                    snap.LastStopMs = sinceLastPacket * 1000.0;
+                    snap.AvgStopMs = Avg(stops, stopCount);
+                    snap.LastMaxStick = gMaxStick;
+                    if (Math.Abs(gReq) >= MinGestureDeg)
+                    {
+                        double f = gTurn / gReq;
+                        fid[fidNext] = f;
+                        fidNext = (fidNext + 1) % Keep;
+                        fidCount = Math.Min(Keep, fidCount + 1);
+                        snap.Gestures++;
+                        snap.LastFidelity = f;
+                        snap.AvgFidelity = Avg(fid, fidCount);
+                        snap.LastRequestedDeg = gReq;
+                        snap.LastTurnedDeg = gTurn;
+                    }
+                }
+            }
+        }
+
+        private static double Avg(double[] a, int n)
+        {
+            if (n == 0) return double.NaN;
+            double sum = 0;
+            for (int i = 0; i < n; i++) sum += a[i];
+            return sum / n;
+        }
+
+        public MouseLikeStatsSnapshot Snapshot() => snap;
+    }
+}
