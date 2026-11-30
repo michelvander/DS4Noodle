@@ -12,5 +12,5 @@ if not "%ERR%"=="0" (
   pause
   exit /b 1
 )
-echo ===== BUILD OK - abra OUT\win-x64-test\DS4Windows.exe =====
+echo ===== BUILD OK - abra OUT\win-x64-test\DS4Noodle.exe =====
 pause

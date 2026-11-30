@@ -58,7 +58,7 @@ namespace DS4WinWPF.DS4Forms
             if (langPackVM.ChangeLanguagePack())
             {
                 MessageBox.Show(Properties.Resources.LanguagePackApplyRestartRequired,
-                    "DS4Windows", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "DS4 Noodle", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
