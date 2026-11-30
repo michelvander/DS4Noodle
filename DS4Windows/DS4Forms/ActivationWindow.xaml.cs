@@ -1,0 +1,184 @@
+/*
+This file is part of a modified version of DS4Windows.
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+using System;
+using System.Windows;
+using System.Windows.Media;
+using DS4Windows.Licensing;
+
+namespace DS4WinWPF.DS4Forms
+{
+    /// <summary>
+    /// Mostra o Machine ID, o status do teste/licença e permite ativar uma chave.
+    /// Quem abre a janela decide o que fazer depois olhando LicenseManager.Instance.CanRun.
+    /// </summary>
+    public partial class ActivationWindow : Window
+    {
+        private readonly LicenseManager license = LicenseManager.Instance;
+        private readonly bool blockingMode;
+        private bool busy;
+
+        /// <param name="blockingMode">
+        /// true na inicialização (ou quando a licença foi perdida): sem licença válida, fechar = sair do programa.
+        /// </param>
+        public ActivationWindow(bool blockingMode)
+        {
+            InitializeComponent();
+            this.blockingMode = blockingMode;
+            machineIdTxt.Text = license.MachineIdValue;
+            license.StatusChanged += License_StatusChanged;
+            Closed += (_, _) => license.StatusChanged -= License_StatusChanged;
+            Refresh();
+        }
+
+        private void License_StatusChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(Refresh);
+        }
+
+        private void Refresh()
+        {
+            bool licensed = license.Status == LicenseStatus.Licensed;
+            activatePanel.Visibility = licensed ? Visibility.Collapsed : Visibility.Visible;
+            licensedPanel.Visibility = licensed ? Visibility.Visible : Visibility.Collapsed;
+            licensedKeyTxt.Text = license.LicenseKey ?? string.Empty;
+            continueTrialBtn.Visibility = license.Status == LicenseStatus.Trial ? Visibility.Visible : Visibility.Collapsed;
+            retryTrialBtn.Visibility = license.Status == LicenseStatus.None ? Visibility.Visible : Visibility.Collapsed;
+
+            switch (license.Status)
+            {
+                case LicenseStatus.Licensed:
+                    statusTitle.Text = "Licença ativa";
+                    statusDetail.Text = "Este PC tem uma licença vitalícia. Obrigado pela compra!";
+                    break;
+                case LicenseStatus.Trial:
+                    statusTitle.Text = $"Período de teste: {license.TrialTimeLeftText}";
+                    statusDetail.Text = license.TrialExpiresUtc is DateTime exp
+                        ? $"O teste termina em {exp.ToLocalTime():dd/MM/yyyy 'às' HH:mm}. Depois disso, é preciso ativar uma chave para continuar usando."
+                        : string.Empty;
+                    break;
+                case LicenseStatus.TrialExpired:
+                    statusTitle.Text = "O período de teste terminou";
+                    statusDetail.Text = "Para continuar usando, ative uma chave de licença.";
+                    break;
+                default:
+                    statusTitle.Text = "Ativação necessária";
+                    statusDetail.Text = "Não foi possível iniciar o período de teste. Ele precisa de internet apenas na primeira vez. " +
+                        "Se você já tem uma chave, ative-a abaixo.";
+                    break;
+            }
+
+            if (license.CanRun)
+            {
+                closeBtn.Content = "Fechar";
+            }
+            else
+            {
+                closeBtn.Content = blockingMode ? "Sair do programa" : "Fechar";
+            }
+
+            // No modo teste o botão principal é "Continuar teste"; "Fechar" faz o mesmo e fica redundante.
+            closeBtn.Visibility = license.Status == LicenseStatus.Trial && blockingMode
+                ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void ShowMessage(string text, bool error)
+        {
+            messageTxt.Text = text;
+            messageTxt.Foreground = error
+                ? new SolidColorBrush(Color.FromRgb(0xD9, 0x3B, 0x30))
+                : new SolidColorBrush(Color.FromRgb(0x2E, 0x9E, 0x5B));
+            messageTxt.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private void SetBusy(bool value)
+        {
+            busy = value;
+            activateBtn.IsEnabled = !value;
+            retryTrialBtn.IsEnabled = !value;
+            keyTxt.IsEnabled = !value;
+            Cursor = value ? System.Windows.Input.Cursors.Wait : null;
+        }
+
+        private void CopyIdBtn_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Clipboard.SetText(license.MachineIdValue);
+                ShowMessage("Machine ID copiado.", false);
+            }
+            catch (Exception)
+            {
+                machineIdTxt.Focus();
+                machineIdTxt.SelectAll();
+                ShowMessage("Não foi possível copiar. Selecione o código e use Ctrl+C.", true);
+            }
+        }
+
+        private async void ActivateBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (busy) return;
+            SetBusy(true);
+            ShowMessage("Ativando...", false);
+            try
+            {
+                LicenseResult result = await license.ActivateAsync(keyTxt.Text);
+                if (result.Success)
+                {
+                    ShowMessage("Licença ativada com sucesso!", false);
+                    keyTxt.Clear();
+                }
+                else
+                {
+                    ShowMessage(result.Message, true);
+                }
+            }
+            finally
+            {
+                SetBusy(false);
+                Refresh();
+            }
+        }
+
+        private async void RetryTrialBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (busy) return;
+            SetBusy(true);
+            ShowMessage("Conectando...", false);
+            try
+            {
+                LicenseResult result = await license.StartOrRefreshTrialAsync();
+                ShowMessage(result.Success ? "Período de teste iniciado." : result.Message, !result.Success);
+            }
+            finally
+            {
+                SetBusy(false);
+                Refresh();
+            }
+        }
+
+        private void ContinueTrialBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void CloseBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+    }
+}

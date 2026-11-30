@@ -1,0 +1,50 @@
+<Window x:Class="DS4WinWPF.DS4Forms.ActivationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="DS4Windows - Ativação" Width="480" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource WindowStyle}">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="statusTitle" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Text="Ativação" />
+        <TextBlock x:Name="statusDetail" Margin="0,6,0,0" TextWrapping="Wrap" Opacity="0.85" />
+
+        <TextBlock Text="Machine ID deste PC" FontWeight="SemiBold" Margin="0,20,0,4" />
+        <DockPanel>
+            <Button x:Name="copyIdBtn" DockPanel.Dock="Right" Content="Copiar" Padding="14,4" Margin="8,0,0,0"
+                    Click="CopyIdBtn_Click" />
+            <TextBox x:Name="machineIdTxt" IsReadOnly="True" FontFamily="Consolas" FontSize="16"
+                     VerticalContentAlignment="Center" Padding="6,3" />
+        </DockPanel>
+        <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.7" FontSize="12"
+                   Text="Para comprar, envie este código ao vendedor. A chave que você receber só funciona neste PC." />
+
+        <StackPanel x:Name="activatePanel">
+            <TextBlock Text="Chave de ativação" FontWeight="SemiBold" Margin="0,18,0,4" />
+            <DockPanel>
+                <Button x:Name="activateBtn" DockPanel.Dock="Right" Content="Ativar" Padding="14,4" Margin="8,0,0,0"
+                        IsDefault="True" Click="ActivateBtn_Click" />
+                <TextBox x:Name="keyTxt" FontFamily="Consolas" FontSize="15" CharacterCasing="Upper"
+                         VerticalContentAlignment="Center" Padding="6,3" MaxLength="40" />
+            </DockPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="licensedPanel" Visibility="Collapsed" Margin="0,18,0,0">
+            <TextBlock Text="Chave ativada" FontWeight="SemiBold" Margin="0,0,0,4" />
+            <TextBox x:Name="licensedKeyTxt" IsReadOnly="True" FontFamily="Consolas" FontSize="15" Padding="6,3" />
+        </StackPanel>
+
+        <TextBlock x:Name="messageTxt" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+
+        <DockPanel Margin="0,20,0,0" LastChildFill="False">
+            <Button x:Name="retryTrialBtn" DockPanel.Dock="Left" Content="Tentar iniciar o teste" Padding="12,4"
+                    Visibility="Collapsed" Click="RetryTrialBtn_Click" />
+            <Button x:Name="closeBtn" DockPanel.Dock="Right" Content="Fechar" Padding="14,4" MinWidth="90"
+                    Click="CloseBtn_Click" />
+            <Button x:Name="continueTrialBtn" DockPanel.Dock="Right" Content="Continuar teste" Padding="14,4"
+                    Margin="0,0,8,0" Visibility="Collapsed" Click="ContinueTrialBtn_Click" />
+        </DockPanel>
+    </StackPanel>
+</Window>
