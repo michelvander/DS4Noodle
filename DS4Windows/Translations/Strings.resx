@@ -2558,4 +2558,10 @@ Scan Code: Keys are interpreted differently. May be needed for certain games
   <data name="MouseAimLab.Diag.None" xml:space="preserve">
     <value>—</value>
   </data>
+  <data name="Main.ServiceRunning" xml:space="preserve">
+    <value>Service running</value>
+  </data>
+  <data name="Main.ServiceStopped" xml:space="preserve">
+    <value>Service stopped</value>
+  </data>
 </root>

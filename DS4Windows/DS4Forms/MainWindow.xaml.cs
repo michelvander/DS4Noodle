@@ -109,6 +109,7 @@ namespace DS4WinWPF.DS4Forms
 
             StartStopBtn.Content = App.rootHub.running ? Translations.Strings.StopText :
                 Translations.Strings.StartText;
+            UpdateServiceState(App.rootHub.running);
 
             conLvViewModel = new ControllerListViewModel(App.rootHub, profileListHolder);
             controllerLV.DataContext = conLvViewModel;
@@ -682,7 +683,18 @@ Suspend support not enabled.", true);
 
                 StartStopBtn.IsEnabled = true;
                 slotManControl.IsEnabled = service.running;
+                UpdateServiceState(service.running);
             }));
+        }
+
+        /// <summary>Indicador de estado do serviço na barra inferior (ponto colorido + texto).</summary>
+        private void UpdateServiceState(bool running)
+        {
+            serviceStateTb.Text = running
+                ? DS4Windows.Loc.Get("Main.ServiceRunning", "Service running")
+                : DS4Windows.Loc.Get("Main.ServiceStopped", "Service stopped");
+            serviceStateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,
+                running ? "ReadingsOkFill" : "DangerTextColor");
         }
 
         private void AboutBtn_Click(object sender, RoutedEventArgs e)
@@ -1545,9 +1557,12 @@ Suspend support not enabled.", true);
                 preserveSize = false;
                 oldSize.Width = Width;
                 oldSize.Height = Height;
-                if (this.Width < DEFAULT_PROFILE_EDITOR_WIDTH)
+                // O tema Underground tem menu lateral (200 px): o editor precisa dessa largura a mais.
+                int editorWidth = DEFAULT_PROFILE_EDITOR_WIDTH +
+                    (Global.UseCurrentTheme == AppThemeChoice.Underground ? 200 : 0);
+                if (this.Width < editorWidth)
                 {
-                    this.Width = DEFAULT_PROFILE_EDITOR_WIDTH;
+                    this.Width = editorWidth;
                 }
 
                 if (this.Height < DEFAULT_PROFILE_EDITOR_HEIGHT)

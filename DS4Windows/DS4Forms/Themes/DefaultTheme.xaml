@@ -5,6 +5,11 @@
     <SolidColorBrush x:Key="ForegroundColor" Color="{x:Static SystemColors.ActiveCaptionTextColor}" />
     <SolidColorBrush x:Key="SecondaryColor" Color="{x:Static SystemColors.ControlColor}"  />
     <SolidColorBrush x:Key="AccentColor" Color="#FF0066CC" />
+    <SolidColorBrush x:Key="AccentForegroundColor" Color="White" /> <!-- Texto sobre a cor de destaque -->
+    <!-- Cards da janela principal (Fase 3) -->
+    <SolidColorBrush x:Key="CardBackground" Color="#FFF7F7F7" />
+    <SolidColorBrush x:Key="CardBorder" Color="#FFD0D0D0" />
+    <SolidColorBrush x:Key="MutedForeground" Color="#FF5A5A5A" />
 
     <!-- Cores semânticas das janelas (antes fixas no XAML) -->
     <SolidColorBrush x:Key="ReadingsDeadZoneFill" Color="#4FCF1F1F" />
@@ -212,4 +217,6 @@
     <Style x:Key="WindowStyle" TargetType="{x:Type Window}" />
     <!-- Botão principal: no tema Claro é o botão padrão do sistema (só o Underground destaca) -->
     <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}" />
+    <!-- Janela principal: no tema Claro mantém as abas padrão no topo -->
+    <Style x:Key="MainTabControlStyle" TargetType="{x:Type TabControl}" />
 </ResourceDictionary>

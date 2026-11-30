@@ -2557,4 +2557,10 @@ Scan code: as teclas são interpretadas de outro jeito; pode ser necessário em 
   <data name="MouseAimLab.Diag.None" xml:space="preserve">
     <value>—</value>
   </data>
+  <data name="Main.ServiceRunning" xml:space="preserve">
+    <value>Serviço ativo</value>
+  </data>
+  <data name="Main.ServiceStopped" xml:space="preserve">
+    <value>Serviço parado</value>
+  </data>
 </root>

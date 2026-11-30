@@ -11,6 +11,11 @@
     <SolidColorBrush x:Key="ForegroundColor" Color="White" />
     <SolidColorBrush x:Key="SecondaryColor" Color="#FF2d5a8c" />
     <SolidColorBrush x:Key="AccentColor" Color="#FF007ACC" />
+    <SolidColorBrush x:Key="AccentForegroundColor" Color="White" /> <!-- Texto sobre a cor de destaque -->
+    <!-- Cards da janela principal (Fase 3) -->
+    <SolidColorBrush x:Key="CardBackground" Color="#FF2A2A2A" />
+    <SolidColorBrush x:Key="CardBorder" Color="#FF3F3F46" />
+    <SolidColorBrush x:Key="MutedForeground" Color="#FFB0B0B0" />
 
     <!-- Cores semânticas das janelas (antes fixas no XAML) -->
     <SolidColorBrush x:Key="ReadingsDeadZoneFill" Color="#4FCF1F1F" />
@@ -1933,4 +1938,6 @@
     <Style BasedOn="{StaticResource ScrollViewerStyle}" TargetType="{x:Type ScrollViewer}" />
     <!-- Botão principal: no tema Escuro é igual ao botão comum (só o Underground destaca) -->
     <Style x:Key="PrimaryButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource ButtonStyle}" />
+    <!-- Janela principal: no tema Escuro mantém as abas no topo -->
+    <Style x:Key="MainTabControlStyle" TargetType="{x:Type TabControl}" BasedOn="{StaticResource TabControlStyle}" />
 </ResourceDictionary>
