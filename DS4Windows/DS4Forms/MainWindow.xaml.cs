@@ -110,6 +110,7 @@ namespace DS4WinWPF.DS4Forms
             StartStopBtn.Content = App.rootHub.running ? Translations.Strings.StopText :
                 Translations.Strings.StartText;
             UpdateServiceState(App.rootHub.running);
+            StartMouseAimIndicator();
 
             conLvViewModel = new ControllerListViewModel(App.rootHub, profileListHolder);
             controllerLV.DataContext = conLvViewModel;
@@ -685,6 +686,41 @@ Suspend support not enabled.", true);
                 slotManControl.IsEnabled = service.running;
                 UpdateServiceState(service.running);
             }));
+        }
+
+        private System.Windows.Threading.DispatcherTimer mouseAimIndicatorTimer;
+        private bool? lastMouseAimLive;
+
+        /// <summary>
+        /// Indicador do analógico-mouse (Pause/Break). Consulta o estado 4x/s, só com a janela
+        /// visível, e só mexe na UI quando o estado muda. Não toca no caminho de entrada.
+        /// </summary>
+        private void StartMouseAimIndicator()
+        {
+            UpdateMouseAimState(MouseAim.Instance.CaptureLive);
+            mouseAimIndicatorTimer = new System.Windows.Threading.DispatcherTimer(
+                System.Windows.Threading.DispatcherPriority.Background)
+            {
+                Interval = TimeSpan.FromMilliseconds(250),
+            };
+            mouseAimIndicatorTimer.Tick += (_, _) =>
+            {
+                if (!IsVisible || WindowState == WindowState.Minimized) return;
+                bool live = MouseAim.Instance.CaptureLive;
+                if (live != lastMouseAimLive) UpdateMouseAimState(live);
+            };
+            mouseAimIndicatorTimer.Start();
+            Closed += (_, _) => mouseAimIndicatorTimer.Stop();
+        }
+
+        private void UpdateMouseAimState(bool live)
+        {
+            lastMouseAimLive = live;
+            mouseAimStateTb.Text = live
+                ? DS4Windows.Loc.Get("Main.MouseAimOn", "Mouse aim on")
+                : DS4Windows.Loc.Get("Main.MouseAimOff", "Mouse aim off");
+            mouseAimStateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty,
+                live ? "ReadingsOkFill" : "MutedForeground");
         }
 
         /// <summary>Indicador de estado do serviço na barra inferior (ponto colorido + texto).</summary>

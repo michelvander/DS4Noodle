@@ -2563,4 +2563,22 @@ Scan code: as teclas são interpretadas de outro jeito; pode ser necessário em 
   <data name="Main.ServiceStopped" xml:space="preserve">
     <value>Serviço parado</value>
   </data>
+  <data name="Main.MouseAimOn" xml:space="preserve">
+    <value>Analógico-mouse ligado</value>
+  </data>
+  <data name="Main.MouseAimOff" xml:space="preserve">
+    <value>Analógico-mouse desligado</value>
+  </data>
+  <data name="Main.MouseAimTip" xml:space="preserve">
+    <value>Captura do mouse para o analógico. Liga e desliga com a tecla Pause/Break.</value>
+  </data>
+  <data name="Settings.MouseAimToggleSound" xml:space="preserve">
+    <value>Tocar som ao ligar/desligar o analógico-mouse (Pause/Break)</value>
+  </data>
+  <data name="Settings.MouseAimToggleSoundTip" xml:space="preserve">
+    <value>Toca o som de liga/desliga quando a tecla Pause/Break alterna o analógico-mouse.</value>
+  </data>
+  <data name="About.ModifiedNotice" xml:space="preserve">
+    <value>Versão modificada do DS4Windows v{0} · alterada em {1} · GPLv3. Autores originais: veja a aba Créditos.</value>
+  </data>
 </root>

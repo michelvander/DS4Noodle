@@ -221,6 +221,9 @@ namespace DS4Windows
 
         public bool IsEnabled => captureActive;
 
+        /// <summary>Captura ao vivo do mouse (inclui o toggle do Pause/Break). Usado pelo indicador da UI.</summary>
+        public bool CaptureLive => input.IsCapturing;
+
         /// <summary>
         /// Raised whenever capture turns on/off or the whole subsystem stops.
         /// May fire on the fallback-timer thread; marshal to the UI if needed.

@@ -333,6 +333,9 @@ namespace DS4Windows
             return now;
         }
 
+        /// <summary>True while raw mouse capture is on (Pause/Break or profile).</summary>
+        public bool IsCapturing => Volatile.Read(ref capturing);
+
         /// <summary>True if the hidden message-only window handle is still valid.</summary>
         public bool WindowValid => hwnd != IntPtr.Zero;
 

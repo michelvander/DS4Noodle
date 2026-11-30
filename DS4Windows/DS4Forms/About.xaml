@@ -9,7 +9,18 @@
         Title="{lex:LocExtension HotkeysAbout}" Height="450" Width="800"
         Style="{DynamicResource WindowStyle}">
     <DockPanel>
-        <Label x:Name="headerLb" Content="" DockPanel.Dock="Top" HorizontalAlignment="Center" />
+        <Border DockPanel.Dock="Top" Background="{DynamicResource CardBackground}" BorderBrush="{DynamicResource CardBorder}"
+                BorderThickness="0,0,0,1" Padding="20,14">
+            <DockPanel>
+                <Image Source="pack://application:,,,/DS4Windows;component/Resources/DS4W.ico" Width="48" Height="48" Margin="0,0,14,0"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="UNDERGROUND" FontSize="22" FontWeight="Black" Foreground="{DynamicResource AccentColor}" />
+                    <!-- Texto definido no code-behind: versão modificada + data + GPLv3 -->
+                    <Label x:Name="headerLb" Content="" Padding="0,2,0,0" Foreground="{DynamicResource MutedForeground}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
 
         <TabControl>
             <TabItem Header="{lex:Loc UI.Hotkeys}">

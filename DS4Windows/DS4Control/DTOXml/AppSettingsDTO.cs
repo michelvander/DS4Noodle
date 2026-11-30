@@ -800,6 +800,26 @@ namespace DS4WinWPF.DS4Control.DTOXml
             return Global.MAX_DS4_CONTROLLER_COUNT >= 8;
         }
 
+        // Fork: tocar som ao ligar/desligar o analógico-mouse (Pause/Break). Ausente no XML = ligado.
+        [XmlIgnore]
+        public bool MouseAimToggleSound
+        {
+            get; private set;
+        } = true;
+
+        [XmlElement("MouseAimToggleSound")]
+        public string MouseAimToggleSoundString
+        {
+            get => MouseAimToggleSound.ToString();
+            set
+            {
+                if (bool.TryParse(value, out bool temp))
+                {
+                    MouseAimToggleSound = temp;
+                }
+            }
+        }
+
         public AppSettingsDTO()
         {
             UDPServerSmoothingOptions = new UDPSrvSmoothingOptionsGroup();
@@ -853,6 +873,7 @@ namespace DS4WinWPF.DS4Control.DTOXml
             UseMoonlight = source.useMoonlight;
             UseAdvancedMoonlight = source.useAdvancedMoonlight;
             CloseMinimizes = source.closeMini;
+            MouseAimToggleSound = source.mouseAimToggleSound;
             UseLang = source.useLang;
             DownloadLang = source.downloadLang;
             FlashWhenLate = source.flashWhenLate;
@@ -950,6 +971,7 @@ namespace DS4WinWPF.DS4Control.DTOXml
             destination.useMoonlight = UseMoonlight;
             destination.useAdvancedMoonlight = UseAdvancedMoonlight;
             destination.closeMini = CloseMinimizes;
+            destination.mouseAimToggleSound = MouseAimToggleSound;
             destination.useLang = UseLang;
             destination.downloadLang = DownloadLang;
             destination.flashWhenLate = FlashWhenLate;

@@ -32,7 +32,7 @@
                         <ComboBoxItem Content="{lex:Loc MouseAimLab.Shape.HalfMoon}" />
                         <ComboBoxItem Content="{lex:Loc MouseAimLab.Shape.Circle}" />
                     </ComboBox>
-                    <Button x:Name="startBtn" Content="{lex:Loc MouseAimLab.Start}" Margin="12,0,0,0" MinWidth="110" Click="StartBtn_Click" />
+                    <Button x:Name="startBtn" Content="{lex:Loc MouseAimLab.Start}" Margin="12,0,0,0" MinWidth="110" Click="StartBtn_Click" Style="{DynamicResource PrimaryButtonStyle}" />
                     <Button x:Name="stopBtn" Content="{lex:Loc MouseAimLab.Stop}" Margin="6,0,0,0" MinWidth="100" Click="StopBtn_Click" IsEnabled="False" />
                     <Button x:Name="exportBtn" Content="{lex:Loc MouseAimLab.ExportCsv}" Margin="6,0,0,0" MinWidth="100" Click="ExportBtn_Click" />
                     <TextBlock x:Name="statusTb" VerticalAlignment="Center" Margin="12,0,0,0" TextWrapping="Wrap" />
@@ -45,7 +45,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Drawing area -->
-                    <Border Grid.Column="0" BorderThickness="1" BorderBrush="{DynamicResource BorderColor}" Margin="0,0,8,0"
+                    <Border Grid.Column="0" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Margin="0,0,8,0" CornerRadius="6"
                             Background="{DynamicResource BackgroundColor}">
                         <Canvas x:Name="labCanvas" ClipToBounds="True">
                             <!-- Guide uses a theme foreground brush at low opacity: a hard-coded
@@ -106,7 +106,7 @@
                                 </GridView>
                             </ListView.View>
                         </ListView>
-                        <Button Grid.Row="5" x:Name="applyBtn" Content="{lex:Loc MouseAimLab.Apply}" Margin="0,8,0,0" MinWidth="120"
+                        <Button Grid.Row="5" x:Name="applyBtn" Content="{lex:Loc MouseAimLab.Apply}" Margin="0,8,0,0" MinWidth="120" Style="{DynamicResource PrimaryButtonStyle}"
                                 HorizontalAlignment="Left" Click="ApplyBtn_Click" IsEnabled="False" />
                     </Grid>
                 </Grid>
@@ -136,9 +136,9 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
-                    <Button x:Name="calStartBtn" Content="{lex:Loc MouseAimCal.Start}" MinWidth="130" Click="CalStartBtn_Click" />
+                    <Button x:Name="calStartBtn" Content="{lex:Loc MouseAimCal.Start}" MinWidth="130" Click="CalStartBtn_Click" Style="{DynamicResource PrimaryButtonStyle}" />
                     <Button x:Name="calCancelBtn" Content="{lex:Loc MouseAimCal.Cancel}" MinWidth="90" Margin="6,0,0,0" Click="CalCancelBtn_Click" IsEnabled="False" />
-                    <Button x:Name="calSaveBtn" Content="{lex:Loc MouseAimCal.Save}" MinWidth="120" Margin="6,0,0,0" Click="CalSaveBtn_Click" IsEnabled="False" />
+                    <Button x:Name="calSaveBtn" Content="{lex:Loc MouseAimCal.Save}" MinWidth="120" Margin="6,0,0,0" Click="CalSaveBtn_Click" IsEnabled="False" Style="{DynamicResource PrimaryButtonStyle}" />
                     <TextBlock x:Name="calStickTb" VerticalAlignment="Center" Margin="12,0,0,0" />
                 </StackPanel>
 
@@ -147,7 +147,8 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="330" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" BorderThickness="1" BorderBrush="{DynamicResource BorderColor}" Margin="0,0,8,0" Padding="12">
+                    <Border Grid.Column="0" BorderThickness="1" BorderBrush="{DynamicResource CardBorder}" Margin="0,0,8,0" Padding="12" CornerRadius="6"
+                            Background="{DynamicResource CardBackground}">
                         <TextBlock x:Name="calInstructionTb" TextWrapping="Wrap" FontSize="20" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundColor}" Text="{lex:Loc MouseAimCal.PressStart}" />
                     </Border>

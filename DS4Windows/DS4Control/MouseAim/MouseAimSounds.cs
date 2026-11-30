@@ -24,6 +24,7 @@ namespace DS4Windows
         /// <summary>Toca o som correspondente sem bloquear (um novo som interrompe o anterior).</summary>
         public static void Play(bool on)
         {
+            if (!Global.MouseAimToggleSound) return; // desligado nas configurações
             try
             {
                 IntPtr buf = on ? onSound.Value : offSound.Value;
