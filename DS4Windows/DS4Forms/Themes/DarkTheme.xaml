@@ -12,6 +12,16 @@
     <SolidColorBrush x:Key="SecondaryColor" Color="#FF2d5a8c" />
     <SolidColorBrush x:Key="AccentColor" Color="#FF007ACC" />
 
+    <!-- Cores semânticas das janelas (antes fixas no XAML) -->
+    <SolidColorBrush x:Key="ReadingsDeadZoneFill" Color="#4FCF1F1F" />
+    <SolidColorBrush x:Key="ReadingsDeadZoneEdge" Color="#FFCF1F1F" />
+    <SolidColorBrush x:Key="ReadingsValueFill" Color="#FFABABAB" />
+    <SolidColorBrush x:Key="ReadingsOkFill" Color="#FF1FCF1F" />
+    <SolidColorBrush x:Key="DangerTextColor" Color="Red" />
+    <SolidColorBrush x:Key="DangerHeaderColor" Color="#FFDE4343" />
+    <SolidColorBrush x:Key="MouseAimTrailColor" Color="#FF3881D8" />
+    <SolidColorBrush x:Key="MouseAimStickColor" Color="#FFFFB020" />
+
     <system:String x:Key="KeyImageImg">key-solid_white.png</system:String>
     <system:String x:Key="CancelImg">cancel_white.png</system:String>
     <system:String x:Key="CheckedImg">checked_white.png</system:String>

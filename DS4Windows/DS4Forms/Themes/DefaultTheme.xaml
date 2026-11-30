@@ -5,6 +5,16 @@
     <SolidColorBrush x:Key="ForegroundColor" Color="{x:Static SystemColors.ActiveCaptionTextColor}" />
     <SolidColorBrush x:Key="SecondaryColor" Color="{x:Static SystemColors.ControlColor}"  />
     <SolidColorBrush x:Key="AccentColor" Color="#FF0066CC" />
+
+    <!-- Cores semânticas das janelas (antes fixas no XAML) -->
+    <SolidColorBrush x:Key="ReadingsDeadZoneFill" Color="#4FCF1F1F" />
+    <SolidColorBrush x:Key="ReadingsDeadZoneEdge" Color="#FFCF1F1F" />
+    <SolidColorBrush x:Key="ReadingsValueFill" Color="#FFABABAB" />
+    <SolidColorBrush x:Key="ReadingsOkFill" Color="#FF1FCF1F" />
+    <SolidColorBrush x:Key="DangerTextColor" Color="Red" />
+    <SolidColorBrush x:Key="DangerHeaderColor" Color="#FFDE4343" />
+    <SolidColorBrush x:Key="MouseAimTrailColor" Color="#FF3881D8" />
+    <SolidColorBrush x:Key="MouseAimStickColor" Color="#FFFFB020" />
     <SolidColorBrush x:Key="BorderColor" Color="#FFC8C8C8" />
     <SolidColorBrush x:Key="BackgroundColor" Color="{x:Static SystemColors.WindowColor}"/>
 
