@@ -67,8 +67,11 @@ namespace DS4WinWPF
         private bool exitApp;
         private Thread testThread;
         private bool exitComThread = false;
-        private const string SingleAppComEventName = "{a52b5b20-d9ee-4f32-8518-307fa14aa0c6}";
+        // GUID próprio do DS4 Noodle: o do DS4Windows original fazia um app achar que o outro era ele.
+        private const string SingleAppComEventName = "{72686490-da96-4de9-88d1-f6d0c792907c}";
         private EventWaitHandle threadComEvent = null;
+        /// <summary>Título da janela principal; o cliente de linha de comando acha a janela por ele.</summary>
+        public const string MainWindowTitle = "DS4 Noodle";
         private Timer collectTimer;
         private static LoggerHolder logHolder;
 
@@ -99,6 +102,9 @@ namespace DS4WinWPF
             {
                 return;
             }
+
+            // DS4 Noodle: traz perfis, configurações e licença da pasta do DS4Windows (1ª execução).
+            DS4Windows.Global.MigrateLegacyDataFolders();
 
             try
             {
@@ -153,6 +159,7 @@ namespace DS4WinWPF
 
             DS4Windows.Global.FindConfigLocation();
             bool firstRun = DS4Windows.Global.firstRun;
+            StartupMethods.MigrateLegacyStartupEntries();
 
             // Could not find unique profile location; does not exist or multiple places.
             // Advise user to specify where DS4Windows should save its configuation files
@@ -527,7 +534,7 @@ namespace DS4WinWPF
             else if (parser.Command)
             {
                 IntPtr hWndDS4WindowsForm = IntPtr.Zero;
-                hWndDS4WindowsForm = FindWindow(ReadIPCClassNameMMF(), "DS4Windows");
+                hWndDS4WindowsForm = FindWindow(ReadIPCClassNameMMF(), MainWindowTitle);
                 if (hWndDS4WindowsForm != IntPtr.Zero)
                 {
                     bool bDoSendMsg = true;
@@ -546,7 +553,7 @@ namespace DS4WinWPF
                             // Query.device# (1..4) command returns a string result via memory mapped file. The cmd is sent to the background DS4Windows 
                             // process (via WM_COPYDATA wnd msg), then this client process waits for the availability of the result and prints it to console output pipe.
                             // Use mutex obj to make sure that concurrent client calls won't try to write and read the same MMF result file at the same time.
-                            ipcSingleTaskMutex = new Mutex(false, "DS4Windows_IPCResultData_SingleTaskMtx");
+                            ipcSingleTaskMutex = new Mutex(false, "DS4Noodle_IPCResultData_SingleTaskMtx");
                             try
                             {
                                 bOwnsMutex = ipcSingleTaskMutex.WaitOne(10000);
@@ -561,7 +568,7 @@ namespace DS4WinWPF
                                 // This process owns the inter-process sync mutex obj. Let's proceed with creating the output MMF file and waiting for a result.
                                 bWaitResultData = true;
                                 CreateIPCResultDataMMF();
-                                ipcNotifyEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "DS4Windows_IPCResultData_ReadyEvent");
+                                ipcNotifyEvent = new EventWaitHandle(false, EventResetMode.AutoReset, "DS4Noodle_IPCResultData_ReadyEvent");
                             }
                             else
                                 // If the mtx failed then something must be seriously wrong. Cannot do anything in that case because MMF file may be modified by concurrent processes.
@@ -682,7 +689,7 @@ namespace DS4WinWPF
                 {
                     byte[] buffer = ASCIIEncoding.ASCII.GetBytes(wndClassNameStr.ToString());
 
-                    ipcClassNameMMF = MemoryMappedFile.CreateNew("DS4Windows_IPCClassName.dat", 128);
+                    ipcClassNameMMF = MemoryMappedFile.CreateNew("DS4Noodle_IPCClassName.dat", 128);
                     MemoryMappedViewAccessor ipcClassNameMMA_Now = ipcClassNameMMF.CreateViewAccessor(0, buffer.Length);
                     ipcClassNameMMA_Now.WriteArray(0, buffer, 0, buffer.Length);
                     ipcClassNameMMA_Now?.Dispose();
@@ -703,7 +710,7 @@ namespace DS4WinWPF
             try
             {
                 byte[] buffer = new byte[128];
-                mmf = MemoryMappedFile.OpenExisting("DS4Windows_IPCClassName.dat");
+                mmf = MemoryMappedFile.OpenExisting("DS4Noodle_IPCClassName.dat");
                 mma = mmf.CreateViewAccessor(0, 128);
                 mma.ReadArray(0, buffer, 0, buffer.Length);
                 return ASCIIEncoding.ASCII.GetString(buffer);
@@ -729,7 +736,7 @@ namespace DS4WinWPF
 
             try
             {
-                ipcResultDataMMF = MemoryMappedFile.CreateNew("DS4Windows_IPCResultData.dat", 256);
+                ipcResultDataMMF = MemoryMappedFile.CreateNew("DS4Noodle_IPCResultData.dat", 256);
                 // The MMF file is alive as long this process holds the file handle open
             }
             catch (Exception)
@@ -775,10 +782,10 @@ namespace DS4WinWPF
 
             try
             {
-                ipcNotifyEvent = EventWaitHandle.OpenExisting("DS4Windows_IPCResultData_ReadyEvent");
+                ipcNotifyEvent = EventWaitHandle.OpenExisting("DS4Noodle_IPCResultData_ReadyEvent");
 
                 byte[] buffer = ASCIIEncoding.ASCII.GetBytes(dataStr);
-                mmf = MemoryMappedFile.OpenExisting("DS4Windows_IPCResultData.dat");
+                mmf = MemoryMappedFile.OpenExisting("DS4Noodle_IPCResultData.dat");
                 mma = mmf.CreateViewAccessor(0, 256);
                 mma.WriteArray(0, buffer, 0, (buffer.Length >= 256 ? 256 : buffer.Length));
             }
