@@ -345,3 +345,7 @@ OUT/
 MouseTester/_build/
 *.log
 .backup/
+
+# Notas locais / ferramentas de terceiros (nao publicar)
+notes/
+MouseTester/

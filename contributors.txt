@@ -1,3 +1,4 @@
+michelvander (DS4 Noodle fork maintainer)
 Travis Nickles (Ryochan7)
 Adamsw72
 Ahmed
