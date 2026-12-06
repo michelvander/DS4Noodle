@@ -267,14 +267,24 @@ namespace DS4Windows.Licensing
         }
 
         /// <summary>Ativa a chave neste PC.</summary>
-        public async Task<LicenseResult> ActivateAsync(string key, CancellationToken ct = default)
+        public Task<LicenseResult> ActivateAsync(string key, CancellationToken ct = default)
+            => ActivateCoreAsync("/api/activate", key, ct);
+
+        /// <summary>
+        /// Move para este PC uma chave que está ativada em outro computador (o servidor limita as trocas).
+        /// O PC antigo perde a licença na próxima validação.
+        /// </summary>
+        public Task<LicenseResult> TransferAsync(string key, CancellationToken ct = default)
+            => ActivateCoreAsync("/api/transfer", key, ct);
+
+        private async Task<LicenseResult> ActivateCoreAsync(string path, string key, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(key))
             {
                 return LicenseResult.Fail("invalid_key", "Digite a chave de ativação.");
             }
 
-            ApiResponse resp = await PostAsync("/api/activate",
+            ApiResponse resp = await PostAsync(path,
                 new { key = key.Trim(), machineId = MachineIdValue, appVersion = Global.exeversion }, ct);
             if (resp == null) return LicenseResult.NoConnection();
 

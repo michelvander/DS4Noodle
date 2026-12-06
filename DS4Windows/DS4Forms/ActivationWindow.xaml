@@ -26,7 +26,7 @@
                      VerticalContentAlignment="Center" Padding="6,3" />
         </DockPanel>
         <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedForeground}"
-                   Text="Para comprar, envie este código ao vendedor. A chave que você receber só funciona neste PC." />
+                   Text="A chave que você receber fica presa ao primeiro PC em que for ativada." />
 
         <StackPanel x:Name="activatePanel">
             <TextBlock Text="Chave de ativação" FontWeight="SemiBold" Margin="0,18,0,4" />
@@ -44,6 +44,8 @@
         </StackPanel>
 
         <TextBlock x:Name="messageTxt" Margin="0,12,0,0" TextWrapping="Wrap" Visibility="Collapsed" />
+        <Button x:Name="transferBtn" Content="Mover licença para este PC" Margin="0,8,0,0" Padding="12,4"
+                HorizontalAlignment="Left" Visibility="Collapsed" Click="TransferBtn_Click" />
 
         <DockPanel Margin="0,20,0,0" LastChildFill="False">
             <Button x:Name="retryTrialBtn" DockPanel.Dock="Left" Content="Tentar iniciar o teste" Padding="12,4"

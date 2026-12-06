@@ -31,6 +31,8 @@ namespace DS4WinWPF.DS4Forms
         private readonly LicenseManager license = LicenseManager.Instance;
         private readonly bool blockingMode;
         private bool busy;
+        // Chave que o servidor disse estar ativada em outro PC; permite oferecer a troca.
+        private string pendingTransferKey;
 
         /// <param name="blockingMode">
         /// true na inicialização (ou quando a licença foi perdida): sem licença válida, fechar = sair do programa.
@@ -111,6 +113,7 @@ namespace DS4WinWPF.DS4Forms
             activateBtn.IsEnabled = !value;
             retryTrialBtn.IsEnabled = !value;
             keyTxt.IsEnabled = !value;
+            transferBtn.IsEnabled = !value;
             Cursor = value ? System.Windows.Input.Cursors.Wait : null;
         }
 
@@ -134,9 +137,12 @@ namespace DS4WinWPF.DS4Forms
             if (busy) return;
             SetBusy(true);
             ShowMessage("Ativando...", false);
+            pendingTransferKey = null;
+            transferBtn.Visibility = Visibility.Collapsed;
             try
             {
-                LicenseResult result = await license.ActivateAsync(keyTxt.Text);
+                string key = keyTxt.Text;
+                LicenseResult result = await license.ActivateAsync(key);
                 if (result.Success)
                 {
                     ShowMessage("Licença ativada com sucesso!", false);
@@ -145,6 +151,51 @@ namespace DS4WinWPF.DS4Forms
                 else
                 {
                     ShowMessage(result.Message, true);
+                    if (result.ErrorCode == "machine_mismatch")
+                    {
+                        pendingTransferKey = key;
+                        transferBtn.Visibility = Visibility.Visible;
+                    }
+                }
+            }
+            finally
+            {
+                SetBusy(false);
+                Refresh();
+            }
+        }
+
+        private async void TransferBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (busy || string.IsNullOrWhiteSpace(pendingTransferKey)) return;
+
+            MessageBoxResult answer = MessageBox.Show(this,
+                "Esta chave está ativada em outro computador.\n\n" +
+                "Ao mover a licença para este PC, o computador antigo deixa de ter licença " +
+                "(na próxima vez que ele se conectar à internet). O número de trocas é limitado.\n\nContinuar?",
+                "Mover licença para este PC", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (answer != MessageBoxResult.Yes) return;
+
+            SetBusy(true);
+            ShowMessage("Movendo a licença...", false);
+            try
+            {
+                LicenseResult result = await license.TransferAsync(pendingTransferKey);
+                if (result.Success)
+                {
+                    ShowMessage("Licença movida para este PC com sucesso!", false);
+                    keyTxt.Clear();
+                    pendingTransferKey = null;
+                    transferBtn.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    ShowMessage(result.Message, true);
+                    // Limite atingido (ou chave inválida): não adianta oferecer o botão de novo.
+                    if (result.ErrorCode != null && result.ErrorCode != "server_error")
+                    {
+                        transferBtn.Visibility = Visibility.Collapsed;
+                    }
                 }
             }
             finally
