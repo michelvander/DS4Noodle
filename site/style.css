@@ -1,0 +1,83 @@
+/* Identidade "Underground" do app: mesmas cores do UndergroundTheme.xaml */
+:root {
+  --bg: #151318; --card: #211e26; --raised: #2d2933; --border: #443d4c;
+  --text: #f3ede2; --muted: #b5abb9; --accent: #ff873d; --accent-hover: #ff9e5e;
+  --on-accent: #151318; --ok: #b9cb78; --danger: #ff747d; --violet: #a991d8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+.narrow { max-width: 760px; }
+
+header.top { border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { font-weight: 800; font-size: 20px; letter-spacing: .3px; color: var(--text); text-decoration: none; }
+.logo b { color: var(--accent); }
+header.top nav a { margin-left: 22px; color: var(--muted); text-decoration: none; font-size: 15px; }
+header.top nav a:hover { color: var(--text); }
+
+.hero { padding: 84px 0 70px; text-align: center; }
+.hero h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.1; margin: 0 0 18px; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p.lead { font-size: 20px; color: var(--muted); max-width: 640px; margin: 0 auto 32px; }
+.btn {
+  display: inline-block; background: var(--accent); color: var(--on-accent);
+  font-weight: 700; padding: 15px 34px; border-radius: 10px; text-decoration: none; font-size: 18px;
+}
+.btn:hover { background: var(--accent-hover); color: var(--on-accent); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); margin-left: 10px; }
+.btn.ghost:hover { background: var(--raised); color: var(--text); }
+.small { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+section { padding: 56px 0; border-top: 1px solid var(--border); }
+section h2 { font-size: 30px; margin: 0 0 8px; }
+section .sub { color: var(--muted); margin: 0 0 30px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 18px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+.card h3 { margin: 0 0 8px; font-size: 19px; }
+.card p { margin: 0; color: var(--muted); font-size: 16px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--violet); margin-bottom: 8px; }
+
+ol.steps { padding-left: 22px; }
+ol.steps li { margin-bottom: 10px; }
+.check { list-style: none; padding: 0; }
+.check li { padding-left: 28px; position: relative; margin-bottom: 9px; }
+.check li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+
+.price { text-align: center; }
+.price .box { display: inline-block; background: var(--card); border: 1px solid var(--accent);
+  border-radius: 18px; padding: 36px 48px; }
+.price .value { font-size: 52px; font-weight: 800; color: var(--accent); line-height: 1; }
+.price .value small { font-size: 17px; color: var(--muted); font-weight: 400; }
+.price ul { text-align: left; margin: 22px 0 26px; }
+
+details { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 12px 0 0; color: var(--muted); }
+
+.notice { background: var(--card); border-left: 4px solid var(--danger); border-radius: 8px; padding: 16px 20px; color: var(--muted); }
+.notice strong { color: var(--text); }
+
+footer { border-top: 1px solid var(--border); padding: 36px 0; color: var(--muted); font-size: 14px; }
+footer p { margin: 0 0 8px; }
+
+/* páginas de texto (termos) */
+.doc { padding: 56px 0 80px; }
+.doc h1 { font-size: 36px; margin: 0 0 6px; }
+.doc h2 { font-size: 22px; margin: 38px 0 8px; color: var(--accent); }
+.doc .meta { color: var(--muted); margin-bottom: 30px; }
+.doc li { margin-bottom: 6px; }
+
+@media (max-width: 640px) {
+  .btn.ghost { margin: 12px 0 0; }
+  .price .box { padding: 28px 22px; }
+  header.top nav a:not(:last-child) { display: none; }
+}
