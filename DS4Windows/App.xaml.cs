@@ -244,7 +244,7 @@ namespace DS4WinWPF
             ChangeTheme(DS4Windows.Global.UseCurrentTheme, false);
 
             // Licença: sem teste válido ou chave ativada, o programa não abre.
-            if (!EnsureLicenseAtStartup(parser))
+            if (!EnsureLicenseAtStartup())
             {
                 logger.Info("No valid license. Exiting");
                 Current.Shutdown();
@@ -274,10 +274,10 @@ namespace DS4WinWPF
 
             rootHub.LoadPermanentSlotsConfig();
             window.LateChecks(parser);
-            StartLicenseMonitor();
+            StartLicenseMonitor(window);
         }
 
-        private bool EnsureLicenseAtStartup(ArgumentParser parser)
+        private bool EnsureLicenseAtStartup()
         {
             LicenseManager license = LicenseManager.Instance;
             try
@@ -292,96 +292,53 @@ namespace DS4WinWPF
                 return false;
             }
 
-            // Sem licença local utilizável: pergunta ao servidor (inicia o teste na primeira vez, ou
-            // descobre que o teste foi estendido). Bloqueia a inicialização por no máximo o timeout da requisição.
             if (!license.CanRun)
-            {
-                Task.Run(() => license.StartOrRefreshTrialAsync()).GetAwaiter().GetResult();
-            }
-
-            logHolder.Logger.Info($"License status: {license.Status} (Machine ID {license.MachineIdValue})");
-
-            bool startMinimized = DS4Windows.Global.StartMinimized || parser.Mini;
-            bool showWindow = !license.CanRun || (license.Status == LicenseStatus.Trial && !startMinimized);
-            if (showWindow)
-            {
                 new DS4Forms.ActivationWindow(blockingMode: true).ShowDialog();
-            }
-
             return license.CanRun;
         }
 
         private System.Threading.Timer licenseTimer;
-        private int licenseLostHandled;
+        private readonly CancellationTokenSource licenseStop = new();
 
-        /// <summary>
-        /// Revalida no servidor ao abrir e a cada 6 horas; confere o vencimento do teste a cada 10 minutos.
-        /// Se a licença deixar de valer com o programa aberto, para o mapeamento e pede ativação.
-        /// </summary>
-        private void StartLicenseMonitor()
+        private void StartLicenseMonitor(DS4Forms.MainWindow window)
         {
-            LicenseManager license = LicenseManager.Instance;
-            license.StatusChanged += License_StatusChanged;
-
-            DateTime lastOnlineCheck = DateTime.MinValue;
-            licenseTimer = new System.Threading.Timer(async _ =>
+            var license = LicenseManager.Instance;
+            void UpdateLabel()
+            {
+                window.LicenseLabel.Text = license.Status switch
+                {
+                    LicenseStatus.Trial => $"Teste • {license.TrialTimeLeftText} • Ativar",
+                    LicenseStatus.Licensed => "Licença / Ativação",
+                    _ => "Ativação necessária no próximo início"
+                };
+            }
+            UpdateLabel();
+            license.StatusChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+            {
+                UpdateLabel();
+                if (!license.CanRun)
+                    DS4Windows.AppLogger.LogToGui((license.Notice ?? "Teste encerrado.") +
+                        " A sessão atual continua. Para iniciar o serviço novamente, abra Licença / Ativação.", true);
+            });
+            async void Check(object _)
             {
                 try
                 {
-                    if (DateTime.UtcNow - lastOnlineCheck >= TimeSpan.FromHours(6))
-                    {
-                        lastOnlineCheck = DateTime.UtcNow;
-                        await license.RevalidateAsync();
-                    }
-                    else
-                    {
-                        license.Evaluate();
-                    }
+                    if (licenseStop.IsCancellationRequested) return;
+                    license.Evaluate();
+                    if (license.Status == LicenseStatus.Trial) Dispatcher.BeginInvoke(UpdateLabel);
+                    await license.RevalidateAsync(licenseStop.Token);
                 }
-                catch (Exception ex)
-                {
-                    logHolder.Logger.Warn($"License check failed: {ex.Message}");
-                }
-            }, null, TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(10));
+                catch (Exception ex) { logHolder.Logger.Warn($"License check failed: {ex.Message}"); }
+            }
+            licenseTimer = new System.Threading.Timer(Check, null, TimeSpan.Zero, TimeSpan.FromMinutes(10));
+            Microsoft.Win32.SystemEvents.PowerModeChanged += ResumeLicense;
         }
 
-        private void License_StatusChanged(object sender, EventArgs e)
+        private void ResumeLicense(object sender, Microsoft.Win32.PowerModeChangedEventArgs e)
         {
-            LicenseManager license = LicenseManager.Instance;
-            if (license.CanRun)
-            {
-                Interlocked.Exchange(ref licenseLostHandled, 0);
-                return;
-            }
-
-            // Evita abrir várias janelas se o status mudar mais de uma vez.
-            if (Interlocked.Exchange(ref licenseLostHandled, 1) == 1) return;
-
-            Dispatcher.BeginInvoke(async () =>
-            {
-                logHolder.Logger.Info($"License no longer valid ({license.Status}). Stopping service");
-                if (rootHub != null && rootHub.running)
-                {
-                    await Task.Run(() => rootHub.Stop(immediateUnplug: true));
-                }
-
-                var win = new DS4Forms.ActivationWindow(blockingMode: true);
-                if (MainWindow is Window owner && owner.IsVisible)
-                {
-                    win.Owner = owner;
-                    win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                }
-                win.ShowDialog();
-
-                if (license.CanRun)
-                {
-                    await Task.Run(() => rootHub.Start());
-                }
-                else
-                {
-                    Current.Shutdown();
-                }
-            });
+            if (e.Mode == Microsoft.Win32.PowerModes.Resume && !licenseStop.IsCancellationRequested)
+                licenseTimer?.Change(TimeSpan.Zero, TimeSpan.FromMinutes(10));
         }
 
         private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
@@ -900,6 +857,9 @@ namespace DS4WinWPF
 
         private void CleanShutdown()
         {
+            Microsoft.Win32.SystemEvents.PowerModeChanged -= ResumeLicense;
+            licenseStop.Cancel();
+            Interlocked.Exchange(ref licenseTimer, null)?.Dispose();
             if (runShutdown)
             {
                 // Save app settings FIRST: the steps below block (Task.Wait, Join) and, if one

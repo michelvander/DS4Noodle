@@ -57,3 +57,9 @@ version 3**. The full text is in [`LICENSE.txt`](LICENSE.txt) and at
 
 Anyone who receives a copy of DS4 Noodle has the right to its complete corresponding source code
 under the same license.
+
+## DS4 Noodle 3.6 — 2026-12-11
+
+This modified release adds optional trial enrollment, local license verification, offline file import and background checks for online keys approximately every 30 days. An offline file is permanent for the specified machine. Existing activation data migrates to Windows user protection. Keep your original key in case you roll back or reinstall Windows.
+
+Build on Windows with .NET 8 SDK using `dotnet publish DS4Windows/DS4WinWPF.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained false`. Run licensing checks with `dotnet run --project utils/LicenseChecks`. The update archive omits user profiles. Install the full package in a new folder to avoid replacing settings.

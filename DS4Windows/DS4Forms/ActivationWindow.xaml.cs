@@ -33,6 +33,7 @@ namespace DS4WinWPF.DS4Forms
         private bool busy;
         // Chave que o servidor disse estar ativada em outro PC; permite oferecer a troca.
         private string pendingTransferKey;
+        private readonly System.Threading.CancellationTokenSource closing = new();
 
         /// <param name="blockingMode">
         /// true na inicialização (ou quando a licença foi perdida): sem licença válida, fechar = sair do programa.
@@ -43,7 +44,7 @@ namespace DS4WinWPF.DS4Forms
             this.blockingMode = blockingMode;
             machineIdTxt.Text = license.MachineIdValue;
             license.StatusChanged += License_StatusChanged;
-            Closed += (_, _) => license.StatusChanged -= License_StatusChanged;
+            Closed += (_, _) => { closing.Cancel(); license.StatusChanged -= License_StatusChanged; };
             Refresh();
         }
 
@@ -57,9 +58,10 @@ namespace DS4WinWPF.DS4Forms
             bool licensed = license.Status == LicenseStatus.Licensed;
             activatePanel.Visibility = licensed ? Visibility.Collapsed : Visibility.Visible;
             licensedPanel.Visibility = licensed ? Visibility.Visible : Visibility.Collapsed;
-            licensedKeyTxt.Text = license.LicenseKey ?? string.Empty;
+            licensedKeyTxt.Text = license.LicenseKey ?? "Arquivo offline";
             continueTrialBtn.Visibility = license.Status == LicenseStatus.Trial ? Visibility.Visible : Visibility.Collapsed;
-            retryTrialBtn.Visibility = license.Status == LicenseStatus.None ? Visibility.Visible : Visibility.Collapsed;
+            retryTrialBtn.Content = license.Status == LicenseStatus.None ? "Iniciar teste" : "Atualizar teste";
+            retryTrialBtn.Visibility = !licensed ? Visibility.Visible : Visibility.Collapsed;
 
             switch (license.Status)
             {
@@ -79,11 +81,12 @@ namespace DS4WinWPF.DS4Forms
                     break;
                 default:
                     statusTitle.Text = "Ativação necessária";
-                    statusDetail.Text = "Não foi possível iniciar o período de teste. Ele precisa de internet apenas na primeira vez. " +
+                    statusDetail.Text = "Inicie o teste pela internet ou importe um arquivo offline. " +
                         "Se você já tem uma chave, ative-a abaixo.";
                     break;
             }
 
+            if (!licensed && license.Notice != null) statusDetail.Text = license.Notice + " " + statusDetail.Text;
             if (license.CanRun)
             {
                 closeBtn.Content = "Fechar";
@@ -110,11 +113,31 @@ namespace DS4WinWPF.DS4Forms
         private void SetBusy(bool value)
         {
             busy = value;
+            importBtn.IsEnabled = !value;
             activateBtn.IsEnabled = !value;
             retryTrialBtn.IsEnabled = !value;
             keyTxt.IsEnabled = !value;
             transferBtn.IsEnabled = !value;
             Cursor = value ? System.Windows.Input.Cursors.Wait : null;
+        }
+
+        private void Import_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Licença DS4 Noodle|*.license" };
+            if (dialog.ShowDialog(this) != true) return;
+            var result = license.ImportFile(dialog.FileName);
+            ShowMessage(result.Success ? "Arquivo ativado neste PC." : result.Message, !result.Success);
+            Refresh();
+        }
+
+        private void Recover_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(
+                    LicenseConfig.ServerUrl + "/recuperar") { UseShellExecute = true });
+            }
+            catch (Exception) { ShowMessage("Acesse " + LicenseConfig.ServerUrl + "/recuperar", true); }
         }
 
         private void CopyIdBtn_Click(object sender, RoutedEventArgs e)
@@ -138,11 +161,13 @@ namespace DS4WinWPF.DS4Forms
             SetBusy(true);
             ShowMessage("Ativando...", false);
             pendingTransferKey = null;
+            mailCode.Clear();
+            mailCode.Visibility = Visibility.Collapsed;
             transferBtn.Visibility = Visibility.Collapsed;
             try
             {
                 string key = keyTxt.Text;
-                LicenseResult result = await license.ActivateAsync(key);
+                LicenseResult result = await license.ActivateAsync(key, closing.Token);
                 if (result.Success)
                 {
                     ShowMessage("Licença ativada com sucesso!", false);
@@ -172,7 +197,7 @@ namespace DS4WinWPF.DS4Forms
             MessageBoxResult answer = MessageBox.Show(this,
                 "Esta chave está ativada em outro computador.\n\n" +
                 "Ao mover a licença para este PC, o computador antigo deixa de ter licença " +
-                "(na próxima vez que ele se conectar à internet). O número de trocas é limitado.\n\nContinuar?",
+                "(no próximo início do serviço após a validação online). O número de trocas é limitado.\n\nContinuar?",
                 "Mover licença para este PC", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (answer != MessageBoxResult.Yes) return;
 
@@ -180,11 +205,12 @@ namespace DS4WinWPF.DS4Forms
             ShowMessage("Movendo a licença...", false);
             try
             {
-                LicenseResult result = await license.TransferAsync(pendingTransferKey);
+                LicenseResult result = await license.TransferAsync(pendingTransferKey, closing.Token, mailCode.Text.Trim());
                 if (result.Success)
                 {
                     ShowMessage("Licença movida para este PC com sucesso!", false);
                     keyTxt.Clear();
+                    mailCode.Visibility = Visibility.Collapsed;
                     pendingTransferKey = null;
                     transferBtn.Visibility = Visibility.Collapsed;
                 }
@@ -192,7 +218,12 @@ namespace DS4WinWPF.DS4Forms
                 {
                     ShowMessage(result.Message, true);
                     // Limite atingido (ou chave inválida): não adianta oferecer o botão de novo.
-                    if (result.ErrorCode != null && result.ErrorCode != "server_error")
+                    if (result.ErrorCode is "code_required" or "code_invalid")
+                    {
+                        mailCode.Visibility = Visibility.Visible;
+                        mailCode.Focus();
+                    }
+                    else if (result.ErrorCode != null && result.ErrorCode != "server_error")
                     {
                         transferBtn.Visibility = Visibility.Collapsed;
                     }
@@ -212,7 +243,7 @@ namespace DS4WinWPF.DS4Forms
             ShowMessage("Conectando...", false);
             try
             {
-                LicenseResult result = await license.StartOrRefreshTrialAsync();
+                LicenseResult result = await license.StartOrRefreshTrialAsync(closing.Token);
                 ShowMessage(result.Success ? "Período de teste iniciado." : result.Message, !result.Success);
             }
             finally

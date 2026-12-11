@@ -30,8 +30,7 @@
   <h2>1. Quem vende</h2>
   <p>O DS4 Noodle ("Programa") é oferecido por <strong>Michel Vander Costa Barroncas</strong>,
     ("Vendedor"; identificação fiscal informada no checkout da Kiwify). Contato e suporte:
-    <a href="mailto:ds4noodle.suporte@gmail.com">ds4noodle.suporte@gmail.com</a>. A venda é processada pela plataforma Kiwify,
-    que cuida do pagamento e da emissão do recibo.</p>
+    <a href="mailto:ds4noodle.suporte@gmail.com">ds4noodle.suporte@gmail.com</a>. A venda pode ser feita pela Kiwify ou por Pix diretamente com o vendedor.</p>
 
   <h2>2. O que é o Programa</h2>
   <p>O DS4 Noodle é uma versão modificada (fork) do DS4Windows, software livre sob a licença
@@ -54,19 +53,21 @@
 
   <h2>4. Teste grátis</h2>
   <p>Cada computador tem direito a um período de teste, registrado em nosso servidor pelo identificador
-    do PC (Machine ID). Terminado o teste, o Programa pede a chave. Reinstalar o programa não reinicia o teste.</p>
+    do PC (Machine ID). O teste começa ao selecionar “Iniciar teste”. Após o vencimento, uma nova sessão exige ativação. Reinstalar o programa não reinicia o teste.</p>
 
   <h2>5. Ativação, troca de PC e validação</h2>
   <ul>
     <li>Na primeira ativação, a chave fica presa ao seu PC. Depois disso a licença funciona offline.</li>
-    <li>Quando há internet, o Programa confere a licença em segundo plano (em intervalos de até 6 horas).
-      Se a chave tiver sido cancelada, ou estiver em uso em outro PC, a licença local é removida.</li>
+    <li>A partir da versão 3.6, a consulta da chave é normalmente mensal, com novas tentativas após falhas.
+      Uma troca ou revogação confirmada afeta o próximo início do serviço e preserva a sessão atual.</li>
+    <li>Um arquivo .license emitido para o ID do PC é permanente, não faz consultas e não pode ser desativado remotamente.
+      A troca ou reinstalação do Windows pode exigir nova emissão pelo suporte. A transferência automática vale para chaves.</li>
     <li><strong>Troca de PC:</strong> o próprio Programa oferece "Mover licença para este PC". Há um limite
       de <strong>2 trocas por período de 365 dias</strong>, com intervalo mínimo de <strong>30 dias</strong>
       entre uma e outra. Se precisar de uma troca além disso (por exemplo, o PC antigo quebrou),
       fale com o suporte e analisamos caso a caso.</li>
     <li><strong>Chave perdida:</strong> use a página de recuperação do servidor de licenças, informando o
-      número do pedido e o e-mail da compra.</li>
+      número do pedido e o e-mail da compra. Sem pedido, procure o suporte. Podemos enviar código de confirmação por e-mail para recuperar ou transferir.</li>
   </ul>
 
   <h2>6. Atualizações e suporte</h2>
@@ -109,7 +110,7 @@
     <li>Antes de pedir reembolso por problema técnico, escreva para o suporte: muita coisa se resolve
       na hora (driver, antivírus, configuração do Steam). O reembolso continua garantido mesmo assim.</li>
     <li>Ao reembolsar, ou em caso de estorno ou chargeback, <strong>a chave é cancelada</strong> e o Programa
-      volta ao estado sem licença na próxima validação.</li>
+      aplica a mudança no próximo início do serviço após confirmação online. Arquivos offline não permitem revogação remota.</li>
     <li>Passado o prazo de 7 dias, o reembolso só acontece se o Programa tiver defeito que o impeça de funcionar
       e que não consigamos corrigir em prazo razoável.</li>
   </ul>
@@ -128,13 +129,12 @@
   <h2>11. Privacidade (LGPD)</h2>
   <p>Coletamos apenas o necessário para vender e ativar a licença:</p>
   <ul>
-    <li><strong>Da compra (via Kiwify):</strong> nome, e-mail e número do pedido. Os dados de pagamento ficam
-      com a Kiwify, e nós não os recebemos.</li>
+    <li><strong>Da compra (Kiwify ou Pix direto):</strong> nome, e-mail e número do pedido. Em vendas diretas, o vendedor recebe também os dados do comprovante Pix.</li>
     <li><strong>Do Programa:</strong> identificador do PC (Machine ID, gerado a partir do computador),
       chave de licença, versão do Programa, data e IP de cada ativação, teste e validação.</li>
   </ul>
   <p>Usamos esses dados para entregar a licença, evitar uso indevido da mesma chave, prestar suporte e
-    cumprir obrigações legais. Não vendemos nem compartilhamos seus dados, exceto com a Kiwify e a hospedagem do
+    cumprir obrigações legais. Não vendemos nem compartilhamos seus dados, exceto com a Kiwify, o serviço de envio de códigos por e-mail quando habilitado e a hospedagem do
     servidor de licenças (Railway), na medida necessária para o serviço. Registros de eventos são apagados
     após cerca de 180 dias. Os dados de licença e de compra ficam guardados enquanto a licença existir e pelo
     prazo que a lei exigir.</p>

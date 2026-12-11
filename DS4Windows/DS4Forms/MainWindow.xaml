@@ -461,7 +461,7 @@
                                 </Button>
                                 <Button x:Name="licenseBtn" BorderThickness="0" Margin="0,0,4,4" Background="{x:Null}" BorderBrush="{x:Null}"
                                     Style="{StaticResource NoBGHoverBtn}" Click="LicenseBtn_Click">
-                                    <TextBlock Text="Licença / Ativação" TextDecorations="Underline" Foreground="{DynamicResource AccentColor}" Cursor="Hand" />
+                                    <TextBlock x:Name="LicenseLabel" Text="Licença / Ativação" TextDecorations="Underline" Foreground="{DynamicResource AccentColor}" Cursor="Hand" />
                                 </Button>
                             </WrapPanel>
                         </GroupBox>
